@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restoranını Oluştur · Servio</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="stylesheet" href="../src/styles/main.css?v=2">
+<script src="../env.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --mg-ink:       #0C1512;
+  --mg-ink-2:     #10201A;
+  --mg-ink-3:     #162B23;
+  --mg-line:      #1F3A30;
+  --mg-line-soft: #182D25;
+  --mg-bone:      #F2EDE3;
+  --mg-bone-2:    #C3CCC3;
+  --mg-bone-3:    #8B978E;
+  --mg-brass:     #D8B24C;
+  --mg-jade:      #4FA87A;
+  --mg-ember:     #E0813A;
+}
+:root[data-theme="light"] {
+  --mg-ink:       #F5F1E7;
+  --mg-ink-2:     #FFFFFF;
+  --mg-ink-3:     #ECE5D3;
+  --mg-line:      #DCD3BB;
+  --mg-line-soft: #E7E0CB;
+  --mg-bone:      #16231C;
+  --mg-bone-2:    #3E4C41;
+  --mg-bone-3:    #71806F;
+  --mg-brass:     #A6821F;
+  --mg-jade:      #2C8659;
+  --mg-ember:     #BD5A17;
+}
+
+html, body { background: var(--mg-ink); transition: background .2s ease; }
+body {
+  margin: 0; min-height: 100vh; color: var(--mg-bone);
+  font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex; align-items: center; justify-content: center; padding: 44px 20px;
+}
+.ob-page a { color: inherit; text-decoration: none; }
+.ob-page :focus-visible { outline: 2px solid var(--mg-brass); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 500; letter-spacing: -.015em; line-height: 1.15; margin: 0; color: var(--mg-bone); }
+
+.mg-theme-toggle {
+  position: fixed; top: 20px; inset-inline-end: 20px; z-index: 20;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--mg-line);
+  background: transparent; color: var(--mg-bone); cursor: pointer; font-size: 16px;
+  transition: background .16s, border-color .16s;
+}
+.mg-theme-toggle:hover { background: rgba(242,237,227,.06); border-color: var(--mg-bone-3); }
+
+/* ---------- Kart ---------- */
+.ob-card {
+  width: 100%; max-width: 620px;
+  background: var(--mg-ink-2); border: 1px solid var(--mg-line-soft);
+  border-radius: 22px; padding: 44px 48px 40px;
+  box-shadow: 0 40px 90px -50px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] .ob-card { box-shadow: 0 30px 60px -40px rgba(22,35,28,.2); }
+.ob-brand { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.02em; margin-bottom: 28px; }
+.ob-head { text-align: center; margin-bottom: 34px; }
+.ob-head h1 { font-size: 30px; margin-bottom: 9px; }
+.ob-head p { color: var(--mg-bone-3); font-size: 15px; margin: 0; }
+
+/* ---------- Bölümler ---------- */
+.ob-section { margin-bottom: 28px; }
+.ob-section-title {
+  font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--mg-brass); margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+}
+.ob-section-title::after { content: ""; flex: 1; height: 1px; background: var(--mg-line-soft); }
+.ob-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .ob-row { grid-template-columns: 1fr; } }
+
+.mg-field { margin-bottom: 14px; }
+.mg-field label { display: block; font-size: 13.5px; font-weight: 500; color: var(--mg-bone-2); margin-bottom: 7px; }
+.mg-field input {
+  width: 100%; box-sizing: border-box;
+  background: var(--mg-ink); border: 1px solid var(--mg-line);
+  border-radius: 10px; padding: 12px 14px;
+  font-family: inherit; font-size: 15px; color: var(--mg-bone);
+  transition: border-color .16s, background .16s;
+}
+.mg-field input::placeholder { color: #5C6961; }
+:root[data-theme="light"] .mg-field input::placeholder { color: #8A9186; }
+.mg-field input:focus { outline: none; border-color: var(--mg-brass); background: var(--mg-ink-3); }
+.mg-hint { display: block; font-size: 12px; color: var(--mg-bone-3); margin-top: -6px; margin-bottom: 14px; }
+
+/* ---------- Plan kartları ---------- */
+.plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (max-width: 560px) { .plan-grid { grid-template-columns: 1fr; } }
+.plan-card {
+  border: 1.5px solid var(--mg-line); border-radius: 14px; padding: 16px 14px;
+  cursor: pointer; transition: border-color .14s, background .14s, transform .14s; text-align: center;
+  background: var(--mg-ink);
+}
+.plan-card:hover { border-color: var(--mg-bone-3); transform: translateY(-1px); }
+.plan-card.selected { border-color: var(--mg-brass); background: rgba(216,178,76,.08); }
+.plan-card .plan-name { font-weight: 600; font-size: 14px; color: var(--mg-bone); }
+.plan-card .plan-price { font-family: "Fraunces", Georgia, serif; font-size: 21px; font-weight: 500; margin: 6px 0 4px; color: var(--mg-bone); }
+.plan-card .plan-price small { font-family: "Inter Tight", sans-serif; font-size: 11px; font-weight: 500; color: var(--mg-bone-3); }
+.plan-card .plan-desc { font-size: 12px; color: var(--mg-bone-3); line-height: 1.45; min-height: 32px; }
+
+.mg-btn {
+  display: flex; width: 100%; align-items: center; justify-content: center;
+  font-family: inherit; font-size: 15px; font-weight: 600;
+  padding: 14px 20px; border-radius: 10px; border: 1px solid var(--mg-brass);
+  background: var(--mg-brass); color: #1A1405; cursor: pointer;
+  transition: background .16s, opacity .16s; margin-top: 6px;
+}
+.mg-btn:hover:not(:disabled) { background: #E7C465; }
+.mg-btn:disabled { opacity: .6; cursor: default; }
+
+.ob-under { text-align: center; margin-top: 18px; font-size: 13.5px; }
+.ob-under a { color: var(--mg-bone-3); transition: color .15s; }
+.ob-under a:hover { color: var(--mg-brass); }
+
+@media (max-width: 560px) { .ob-card { padding: 34px 24px 30px; } }
+@media (prefers-reduced-motion: reduce) { .ob-page * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="ob-page">
+<button type="button" id="theme-toggle-btn" class="mg-theme-toggle" data-i18n-aria-label="common.theme_toggle_aria" aria-label="Tema değiştir">🌙</button>
+
+<div class="ob-card">
+  <a href="../index.html" class="ob-brand">
+    <img src="../images/logo.png" alt="Servio" width="24" height="24" style="display:block;object-fit:contain">
+    <span>Servio</span>
+  </a>
+
+  <div class="ob-head">
+    <h1 data-i18n="onboarding.title">Restoranını Oluştur</h1>
+    <p data-i18n="onboarding.subtitle">Son bir adım kaldı — birkaç saniyede kendi işletmeni kur.</p>
+  </div>
+
+  <form id="onboarding-form">
+    <div class="ob-section">
+      <div class="ob-section-title" data-i18n="onboarding.section_personal">Kişisel Bilgiler</div>
+      <div class="ob-row">
+        <div class="mg-field">
+          <label for="full-name" data-i18n="onboarding.full_name">Adınız Soyadınız</label>
+          <input type="text" id="full-name" autocomplete="name" data-i18n-placeholder="onboarding.full_name_placeholder" placeholder="Ahmet Yılmaz">
+        </div>
+        <div class="mg-field">
+          <label for="phone" data-i18n="onboarding.phone">Telefon Numarası</label>
+          <input type="tel" id="phone" autocomplete="tel" inputmode="tel" data-i18n-placeholder="onboarding.phone_placeholder" placeholder="05xx xxx xx xx">
+        </div>
+      </div>
+      <span class="mg-hint" data-i18n="onboarding.phone_hint">Yalnızca destek ve önemli bildirimler için kullanılır.</span>
+    </div>
+
+    <div class="ob-section">
+      <div class="ob-section-title" data-i18n="onboarding.section_business">İşletme Bilgileri</div>
+      <div class="ob-row">
+        <div class="mg-field">
+          <label for="restaurant-name" data-i18n="onboarding.restaurant_name">Restoran / Kafe Adı *</label>
+          <input type="text" id="restaurant-name" required data-i18n-placeholder="onboarding.restaurant_name_placeholder" placeholder="Örn: Lezzet Durağı">
+        </div>
+        <div class="mg-field">
+          <label for="branch-name" data-i18n="onboarding.branch_name">İlk Şube Adı</label>
+          <input type="text" id="branch-name" data-i18n-placeholder="onboarding.branch_name_placeholder" placeholder="Merkez Şube">
+        </div>
+      </div>
+    </div>
+
+    <div class="ob-section">
+      <div class="ob-section-title" data-i18n="onboarding.section_plan">Plan Seçimi</div>
+      <div class="plan-grid" id="plan-grid"></div>
+      <input type="hidden" id="selected-plan" value="STARTER">
+    </div>
+
+    <div class="ob-section">
+      <div class="ob-section-title" data-i18n="onboarding.section_security">Panel Güvenliği</div>
+      <div class="ob-row">
+        <div class="mg-field">
+          <label for="admin-pin" data-i18n="onboarding.admin_pin">Yönetici Paneli Şifresi (4 hane)</label>
+          <input type="password" id="admin-pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" style="letter-spacing:6px">
+        </div>
+        <div class="mg-field">
+          <label for="admin-pin-confirm" data-i18n="onboarding.admin_pin_confirm">Şifreyi Onayla</label>
+          <input type="password" id="admin-pin-confirm" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" style="letter-spacing:6px">
+        </div>
+      </div>
+      <span class="mg-hint" data-i18n="onboarding.admin_pin_hint">Yönetici paneline (mudur.html) her girişte istenir — personelin yanlışlıkla panele girmesini engeller. Sonradan Ayarlar'dan değiştirebilirsiniz.</span>
+    </div>
+
+    <button class="mg-btn" type="submit" id="submit-btn" data-i18n="onboarding.submit">Restoranımı Oluştur</button>
+  </form>
+
+  <div class="ob-under">
+    <a href="#" id="logout-link" data-i18n="onboarding.switch_account">Farklı bir hesapla devam et</a>
+  </div>
+</div>
+
+<script type="module" src="onboarding.page.js"></script>
+</body>
+</html>

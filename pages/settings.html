@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayarlar · Servio</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="stylesheet" href="../src/styles/main.css?v=2">
+<script src="../env.js"></script>
+<style>
+  .plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .plan-grid { grid-template-columns: 1fr; } }
+  .plan-card {
+    border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); padding: 14px;
+    text-align: center; display: flex; flex-direction: column; gap: 6px;
+  }
+  .plan-card.current { border-color: var(--brand); background: var(--brand-subtle); }
+  .plan-card .plan-name { font-weight: 700; font-size: 14px; }
+  .plan-card .plan-price { font-size: 19px; font-weight: 700; }
+  .plan-card .plan-price small { font-size: 11px; font-weight: 500; color: var(--text-muted); }
+  .plan-card ul { text-align: left; list-style: none; padding: 0; margin: 4px 0; font-size: 11.5px; color: var(--text-muted); display: flex; flex-direction: column; gap: 3px; }
+  [dir="rtl"] .plan-card ul { text-align: right; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><img src="../images/logo.png" alt="Servio" width="22" height="22" style="display:block;object-fit:contain"><span>Servio</span></div>
+    <div class="nav-item" id="nav-dashboard-link">📊 <span data-i18n="nav.dashboard">Panel</span></div>
+    <div class="nav-item active">⚙️ <span data-i18n="pages.settings.title">Ayarlar</span></div>
+    <div style="flex:1"></div>
+    <div class="nav-item" id="theme-toggle">🌓 <span data-i18n="common.theme">Tema</span></div>
+    <div class="nav-item" id="lang-toggle">🌐 <span data-i18n="common.language">Dil</span></div>
+    <div class="nav-item" id="logout-btn">↩ <span data-i18n="common.logout">Çıkış Yap</span></div>
+  </aside>
+  <main class="main-content" style="max-width:880px">
+    <h1 data-i18n="pages.settings.title">Ayarlar</h1>
+
+    <div id="settings-extra"></div>
+
+    <div class="card mt-3">
+      <div class="card-title" data-i18n="pages.settings.tax_and_service">Vergi ve Servis</div>
+      <div class="field mt-2"><label data-i18n="pages.settings.tax_rate">KDV Oranı (%)</label><input id="tax-rate" type="number" step="0.1"></div>
+      <div class="field mt-2"><label for="kitchen-delay" data-i18n="set.kitchen_delay">Mutfak gecikme eşiği (dk)</label><input id="kitchen-delay" type="number" min="5" max="120"></div>
+      <label class="flex items-center gap-2 mt-2"><input type="checkbox" id="ai-enabled"> <span data-i18n="pages.settings.ai_enabled">AI Asistanı Etkin</span></label>
+      <button class="btn btn-primary mt-3" id="save-settings-btn" data-i18n="pages.settings.save">Kaydet</button>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-title" data-i18n="pages.admin_pin.section_title">Panel Güvenliği</div>
+      <p class="text-muted text-sm mt-1" id="admin-pin-status"></p>
+      <div class="field mt-2 hidden" id="current-pin-field"><label data-i18n="pages.admin_pin.current_pin_label">Mevcut Şifre</label><input id="current-admin-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" style="letter-spacing:6px"></div>
+      <div class="field mt-2"><label data-i18n="pages.admin_pin.new_pin_label">Yeni Şifre (4 hane)</label><input id="new-admin-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" style="letter-spacing:6px"></div>
+      <div class="field mt-2"><label data-i18n="pages.admin_pin.confirm_label">Yeni Şifreyi Onayla</label><input id="new-admin-pin-confirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" style="letter-spacing:6px"></div>
+      <button class="btn btn-primary mt-3" id="save-admin-pin-btn" data-i18n="pages.admin_pin.save">Şifreyi Kaydet</button>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-title" data-i18n="pages.settings.subscription">Abonelik</div>
+      <div id="sub-info" class="mt-2 text-muted" data-i18n="common.loading">Yükleniyor...</div>
+      <div id="plan-grid" class="plan-grid mt-3"></div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay hidden" id="modal-overlay"><div class="modal"><div class="modal-header"><h3 id="modal-title"></h3><button class="btn btn-ghost btn-icon" id="modal-close" aria-label="Close">✕</button></div><div id="modal-body"></div></div></div>
+
+<script type="module" src="settings.page.js"></script>
+</body>
+</html>

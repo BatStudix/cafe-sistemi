@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yönetici Paneli · Servio</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="stylesheet" href="../src/styles/main.css?v=2">
+<script src="../env.js"></script>
+<style>
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; }
+  .bar { flex: 1; background: var(--brand); border-radius: 6px 6px 0 0; min-height: 3px; position: relative; }
+  .bar-label { text-align: center; font-size: 10.5px; color: var(--text-muted); margin-top: 4px; }
+  .qr-card { text-align: center; padding: 16px; }
+  .qr-card canvas { max-width: 100%; height: auto; }
+  .qr-card .qr-link { word-break: break-all; }
+  .low-stock-row td { color: var(--danger); }
+  .date-range-input { padding: 8px 10px; font-size: 13px; }
+  .qr-icon-btn { width: 42px; height: 42px; border-radius: var(--radius-md); border: 1.5px solid var(--border-strong); background: var(--bg-elevated); font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .qr-icon-btn.selected { border-color: var(--brand); background: var(--brand-subtle); }
+  .qr-color-swatch { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+  .qr-color-swatch.selected { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 4px var(--text); }
+  .menu-cat-row td { background: var(--bg-subtle); padding: 8px 14px; }
+  .menu-cat-name { font-weight: 650; font-size: 13px; font-family: var(--font-serif); }
+  .menu-cat-row:hover td { background: var(--bg-subtle); }
+  .ai-chat-msg { padding: 10px 14px; border-radius: 14px; margin-bottom: 10px; font-size: 13.5px; max-width: 85%;  white-space: pre-line;}
+  .ai-chat-msg.user { background: var(--brand); color: #1A1405; margin-left: auto; }
+  .ai-chat-msg.assistant { background: var(--bg-subtle); }
+
+  .staff-card { display: flex; align-items: center; gap: 12px; }
+  .staff-avatar { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; }
+  .staff-info { flex: 1; min-width: 0; }
+  .staff-name { font-weight: 650; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .staff-meta { color: var(--text-muted); font-size: 12.5px; margin-top: 2px; }
+  .staff-card.inactive { opacity: .55; }
+  .staff-actions { flex-shrink: 0; }
+  @media (max-width: 900px) { #staff-list.grid-cols-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { #staff-list.grid-cols-3 { grid-template-columns: 1fr; } }
+
+  .tables-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tb-link {
+    background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text); font-weight: 600; font-size: 13.5px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  }
+  .tb-link:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+  .table-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 16px; }
+  .table-legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+  .table-legend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .table-legend .AVAILABLE { background: var(--success); } .table-legend .OCCUPIED { background: var(--danger); }
+  .table-legend .WAITING_FOR_WAITER { background: var(--warning); } .table-legend .WAITING_FOR_PAYMENT { background: var(--brand); } .table-legend .CLEANING { background: var(--border-strong); }
+
+  .salon-tabs { display: flex; align-items: center; gap: 26px; border-bottom: 1px solid var(--border); margin-bottom: 20px; overflow-x: auto; }
+.salon-tab {
+  background: none; border: none; padding: 10px 2px 12px; font-weight: 600; font-size: 14px;
+  color: var(--text-muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.salon-tab:hover { color: var(--text); }
+.salon-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+.salon-tab-count { color: var(--text-faint); font-weight: 500; font-size: 12px; }
+
+.salon-section { margin-bottom: 32px; }
+  .salon-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .salon-title { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 16px; }
+  .salon-title .icon { font-size: 17px; }
+  .salon-count { color: var(--text-muted); font-size: 12.5px; font-weight: 500; }
+  .salon-visibility-badge { font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--bg-subtle); padding: 2px 8px; border-radius: 999px; }
+
+  .table-grid-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+
+  .table-tile-admin {
+    border-radius: var(--radius-lg); padding: 20px 18px; border: 1px solid var(--border); border-top-width: 4px; background: var(--bg-elevated);
+    display: flex; flex-direction: column; gap: 10px; position: relative; cursor: pointer; min-height: 118px;
+    transition: box-shadow .12s, transform .12s;
+  }
+  .table-tile-admin:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .table-tile-admin:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.table-tile-admin.dragging { opacity: .4; }
+  .table-tile-admin .t-label { font-weight: 750; font-size: 21px; }
+  .table-tile-admin .t-cap { color: var(--text-muted); font-size: 13.5px; display: flex; align-items: center; gap: 5px; }
+  .table-tile-admin.AVAILABLE { border-top-color: var(--success); background: var(--success-subtle); }
+  .table-tile-admin.OCCUPIED { border-top-color: var(--danger); background: var(--danger-subtle); }
+  .table-tile-admin.WAITING_FOR_WAITER { border-top-color: var(--warning); background: var(--warning-subtle); }
+  .table-tile-admin.WAITING_FOR_PAYMENT { border-top-color: var(--brand); background: var(--brand-subtle); }
+  .table-tile-admin.CLEANING { border-top-color: var(--border-strong); background: var(--bg-subtle); }
+
+  .tile-menu-btn {
+    position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;
+    color: var(--text-muted); z-index: 2;
+  }
+  .tile-menu-btn:hover { background: var(--bg-subtle); }
+  [dir="rtl"] .tile-menu-btn { right: auto; left: 6px; }
+  .tile-menu {
+    position: absolute; top: 44px; right: 6px; z-index: 10; background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-lg); overflow: hidden; min-width: 150px;
+  }
+  [dir="rtl"] .tile-menu { right: auto; left: 6px; }
+  .tile-menu-item { padding: 12px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; min-height: 44px; display: flex; align-items: center; }
+  .tile-menu-item:hover { background: var(--bg-subtle); }
+  .tile-menu-item.danger { color: var(--danger); }
+
+  .waiter-checklist { max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .reorder-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .reorder-row:last-child { border-bottom: none; }
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><img src="../images/logo.png" alt="Servio" width="22" height="22" style="display:block;object-fit:contain"><span>Servio</span></div>
+    <div class="nav-item active" data-tab="dashboard">📊 <span data-i18n="nav.dashboard">Panel</span></div>
+    <div class="nav-item" data-tab="tables">🍽️ <span data-i18n="nav.tables">Masalar</span></div>
+    <div class="nav-item" data-tab="qr">🔗 <span data-i18n="nav.qr">QR Kod</span></div>
+    <div class="nav-item" data-tab="menu">📋 <span data-i18n="nav.menu">Menü</span></div>
+    <div class="nav-item" data-tab="inventory">📦 <span data-i18n="nav.inventory">Envanter</span></div>
+    <div class="nav-item" data-tab="staff">👥 <span data-i18n="nav.staff">Personel</span></div>
+    <div class="nav-item" data-tab="ai">✨ <span data-i18n="nav.ai">AI Asistan</span></div>
+    <div class="nav-item" data-tab="report">📈 <span data-i18n="nav.report">Rapor</span></div>
+    <div class="nav-item" data-tab="floor">🗺️ <span data-i18n="floor.nav">Kat Planı</span></div>
+    <div class="nav-item" data-tab="reservations">📅 <span data-i18n="res.nav">Rezervasyonlar</span></div>
+    <div class="nav-item" data-tab="delivery">🛵 <span data-i18n="del.nav">Teslimat</span></div>
+    <div class="nav-item" data-tab="customers">👤 <span data-i18n="crm.nav">Müşteriler</span></div>
+    <div class="nav-item" data-tab="reports">💹 <span data-i18n="fin.reports_title">Raporlar</span></div>
+    <div class="nav-item" data-tab="expenses">🧾 <span data-i18n="fin.expenses_title">Giderler</span></div>
+    <div class="nav-item" data-tab="discounts">🏷️ <span data-i18n="fin.discounts_title">İndirimler</span></div>
+    <div class="nav-item" data-tab="marketing">🔔 <span data-i18n="mkt.nav">Bildirimler</span></div>
+    <div class="nav-item" data-tab="activity">🕘 <span data-i18n="act.nav">Etkinlik</span></div>
+    <div class="nav-item" id="settings-link">⚙️ <span data-i18n="pages.settings.title">Ayarlar</span></div>
+    <div style="flex:1"></div>
+    <div class="nav-item" id="theme-toggle">🌓 <span data-i18n="common.theme">Tema</span></div>
+    <div class="nav-item" id="lang-toggle">🌐 <span data-i18n="common.language">Dil</span></div>
+    <div class="nav-item" id="logout-btn">↩ <span data-i18n="common.logout">Çıkış Yap</span></div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><h1 id="page-title" data-i18n="nav.dashboard">Panel</h1><p class="card-subtitle" id="staff-name-label"></p></div>
+      <div class="flex gap-2 items-center"><button class="btn btn-ghost btn-sm" id="palette-btn" aria-label="Ctrl+K" title="Ctrl/⌘ + K">🔎 <kbd style="font-size:11px">Ctrl K</kbd></button><div id="nc-mount"></div></div>
+      <div class="flex gap-2 items-center" id="date-range-controls">
+        <input type="date" id="date-from" class="date-range-input">
+        <span class="text-muted">–</span>
+        <input type="date" id="date-to" class="date-range-input">
+        <select id="date-range-select">
+          <option value="today" data-i18n="pages.dashboard.today">Bugün</option>
+          <option value="yesterday" data-i18n="pages.dashboard.yesterday">Dün</option>
+          <option value="week" data-i18n="pages.dashboard.this_week">Bu Hafta</option>
+          <option value="month" data-i18n="pages.dashboard.this_month">Bu Ay</option>
+          <option value="custom" data-i18n="pages.dashboard.custom_range">Özel Aralık</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="tab-panel active" id="tab-dashboard">
+      <div id="command-center-root" class="mb-4"></div>
+      <div class="grid grid-cols-4">
+        <div class="card stat-card"><div class="stat-label" data-i18n="pages.dashboard.today_revenue">Bugünkü Ciro</div><div class="stat-value" id="stat-revenue">—</div></div>
+        <div class="card stat-card"><div class="stat-label" data-i18n="pages.dashboard.order_count">Sipariş Sayısı</div><div class="stat-value" id="stat-orders">—</div></div>
+        <div class="card stat-card"><div class="stat-label" data-i18n="pages.dashboard.avg_basket">Ortalama Sepet</div><div class="stat-value" id="stat-avg">—</div></div>
+        <div class="card stat-card"><div class="stat-label" data-i18n="pages.dashboard.pending_orders">Bekleyen Sipariş</div><div class="stat-value" id="stat-pending">—</div></div>
+      </div>
+      <div class="grid grid-cols-2 mt-4">
+        <div class="card"><div class="card-title" data-i18n="pages.dashboard.table_status">Masa Durumu</div>
+          <div class="flex gap-3 mt-3">
+            <div><div class="stat-value" id="stat-occupied" style="color:var(--info)">—</div><div class="stat-label" data-i18n="pages.dashboard.occupied">Dolu</div></div>
+            <div><div class="stat-value" id="stat-available" style="color:var(--success)">—</div><div class="stat-label" data-i18n="pages.dashboard.available">Müsait</div></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-title" data-i18n="pages.dashboard.revenue_14d">Son 14 Gün Ciro</div><div class="bar-chart mt-3" id="sales-chart"></div></div>
+      </div>
+      <div class="grid grid-cols-2 mt-4">
+        <div class="card"><div class="card-title">🏆 <span data-i18n="pages.dashboard.top_products">En Çok Satan Ürünler</span></div><div id="top-products" class="mt-2"></div></div>
+        <div class="card"><div class="card-title">💳 <span data-i18n="pages.dashboard.payment_methods_today">Ödeme Yöntemleri (Bugün)</span></div><div id="payment-breakdown" class="mt-2"></div></div>
+      </div>
+    </div>
+
+    <!-- TABLES -->
+    <div class="tab-panel" id="tab-tables">
+      <div class="flex justify-between mb-3">
+        <h3 data-i18n="nav.tables">Masalar</h3>
+        <div class="tables-toolbar">
+          <button class="tb-link" id="add-salon-btn">+ <span data-i18n="pages.tables.add_salon">Salon Ekle</span></button>
+          <button class="tb-link" id="manage-salons-btn">▦ <span data-i18n="pages.tables.toolbar_manage_salons">Bölgeleri Düzenle</span></button>
+          <button class="tb-link" id="reorder-salons-btn">☰ <span data-i18n="pages.tables.toolbar_reorder_salons">Bölgeleri Sırala</span></button>
+          <button class="tb-link" id="reset-order-btn">↺ <span data-i18n="pages.tables.toolbar_reset_order">Bölge Düzenini Sıfırla</span></button>
+          <button class="btn btn-primary btn-sm" id="add-table-btn">+ <span data-i18n="pages.tables.add_table">Masa Ekle</span></button>
+        </div>
+      </div>
+      <div id="salon-tabs" class="salon-tabs"></div>
+      <div class="table-legend" id="table-legend"></div>
+      <div id="salons-container"></div>
+    </div>
+
+    <!-- QR KOD -->
+    <div class="tab-panel" id="tab-qr">
+      <div class="mb-3">
+        <h3 data-i18n="pages.qr.title">QR Kodları</h3>
+        <p class="text-muted text-sm mt-1" data-i18n="pages.qr.subtitle">Her masanın kendi menü linki ve QR kodu vardır — müşteri okuttuğunda doğrudan o masanın menüsüne gider.</p>
+      </div>
+      <div class="card mb-3">
+        <div class="card-title" data-i18n="pages.qr.design_title">QR Tasarımı</div>
+        <p class="text-muted text-sm mt-1" data-i18n="pages.qr.design_subtitle">İşletmenize uygun bir ikon ve renk seçin — tüm masaların QR kodlarına uygulanır.</p>
+        <div class="mt-2">
+          <label class="text-sm text-muted" data-i18n="pages.qr.icon_label">İkon</label>
+          <div class="flex gap-2 mt-1 flex-wrap" id="qr-icon-picker"></div>
+        </div>
+        <div class="mt-3">
+          <label class="text-sm text-muted" data-i18n="pages.qr.color_label">Renk</label>
+          <div class="flex gap-2 mt-1 flex-wrap" id="qr-color-picker"></div>
+        </div>
+        <button class="btn btn-primary btn-sm mt-3" id="save-qr-style-btn" data-i18n="common.save">Kaydet</button>
+      </div>
+      <div id="qr-salon-tabs" class="salon-tabs"></div>
+      <div id="qr-grid" class="grid grid-cols-4"></div>
+    </div>
+
+    <!-- MENU -->
+    <div class="tab-panel" id="tab-menu">
+      <div class="flex justify-between mb-3">
+        <h3 data-i18n="pages.menu.title">Menü Yönetimi</h3>
+        <div class="flex gap-2"><button class="btn btn-secondary" id="add-category-btn">+ <span data-i18n="pages.menu.add_category">Kategori</span></button><button class="btn btn-primary" id="add-item-btn">+ <span data-i18n="pages.menu.add_item">Ürün</span></button></div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th data-i18n="pages.menu.product_col">Ürün</th><th data-i18n="pages.menu.price_col">Fiyat</th><th data-i18n="pages.menu.status_col">Durum</th><th data-i18n="pages.menu.popular_col">Popüler</th><th></th></tr></thead>
+        <tbody id="menu-tbody"></tbody>
+      </table></div>
+      <div class="card mt-4" id="stations-card">
+        <div class="flex justify-between items-center mb-2"><h4 data-i18n="flow.stations_title">Mutfak İstasyonları</h4><button class="btn btn-secondary btn-sm" id="add-station-btn">+ <span data-i18n="flow.add_station">İstasyon Ekle</span></button></div>
+        <div id="stations-list"></div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="tab-panel" id="tab-inventory"><div id="inventory-root"></div></div>
+
+    <div class="tab-panel" id="tab-marketing"><div id="marketing-root"></div></div>
+    <div class="tab-panel" id="tab-activity"><div id="activity-root"></div></div>
+    <div class="tab-panel" id="tab-floor"><div id="floor-root"></div></div>
+    <div class="tab-panel" id="tab-reservations"><div id="reservations-root"></div></div>
+    <div class="tab-panel" id="tab-delivery"><div id="delivery-root"></div></div>
+    <div class="tab-panel" id="tab-customers"><div id="customers-root"></div></div>
+    <div class="tab-panel" id="tab-reports"><div id="reports-root"></div></div>
+    <div class="tab-panel" id="tab-expenses"><div id="expenses-root"></div></div>
+    <div class="tab-panel" id="tab-discounts"><div id="discounts-root"></div></div>
+
+    <!-- STAFF -->
+    <div class="tab-panel" id="tab-staff">
+      <div class="flex justify-between mb-3"><h3 data-i18n="nav.staff">Personel</h3><button class="btn btn-primary" id="add-staff-btn">+ <span data-i18n="pages.staff.add_button">Personel Ekle</span></button></div>
+      <div class="card mb-3">
+        <div class="card-title" data-i18n="pages.staff.login_link_title">Personel Giriş Linki</div>
+        <p class="text-muted text-sm mt-1" data-i18n="pages.staff.login_link_desc">Bu linki personelinizin cihazlarına (garson tableti, kasa, mutfak ekranı) bir kez açın — kullanıcı adlarının sadece SİZİN restoranınızda geçerli olmasını sağlar.</p>
+        <div class="flex gap-2 mt-3 flex-wrap" id="login-link-role-picker">
+          <button type="button" class="btn btn-sm btn-primary" data-link-role="WAITER" data-i18n="pages.staff.waiter">Garson</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-link-role="KOMI" data-i18n="pages.staff.komi">Komi</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-link-role="KITCHEN" data-i18n="pages.staff.kitchen">Mutfak</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-link-role="CASHIER" data-i18n="pages.staff.cashier">Kasiyer</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-link-role="MANAGER" data-i18n="pages.staff.manager">Yönetici</button>
+        </div>
+        <div class="flex gap-2 mt-2">
+          <input id="staff-login-link" readonly class="w-full" style="font-size:13px">
+          <button class="btn btn-secondary btn-sm" id="copy-staff-login-link" data-i18n="pages.qr.copy_link">Linki Kopyala</button>
+        </div>
+      </div>
+      <div id="staff-list" class="grid grid-cols-3"></div>
+    </div>
+
+    <!-- AI -->
+    <div class="tab-panel" id="tab-ai">
+      <div class="card" style="max-width:640px">
+        <div class="card-title">✨ <span data-i18n="pages.ai_manager.title">Yönetici AI Asistanı</span></div>
+        <div class="card-subtitle" data-i18n="pages.ai_manager.subtitle">Gerçek satış verilerinize dayalı sorular sorun.</div>
+        <div id="mgr-ai-messages" style="margin-top:14px;max-height:400px;overflow-y:auto"></div>
+        <form id="mgr-ai-form" class="flex gap-2 mt-3">
+          <input type="text" id="mgr-ai-input" data-i18n-placeholder="pages.ai_manager.placeholder" placeholder="Örn: Bugün en çok satan içecek hangisi?" style="flex:1">
+          <button class="btn btn-primary" type="submit" data-i18n="pages.ai_manager.ask">Sor</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RAPOR -->
+    <div class="tab-panel" id="tab-report"><div id="analysis-root"></div></div>
+  </main>
+</div>
+
+<!-- Generic Modal -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal"><div class="modal-header"><h3 id="modal-title"></h3><button class="btn btn-ghost btn-icon" id="modal-close" aria-label="Close" data-i18n-aria-label="common.close">✕</button></div>
+  <div id="modal-body"></div></div>
+</div>
+
+<!-- Yönetici Paneli Kilidi -->
+<div class="modal-overlay hidden" id="admin-pin-overlay">
+  <div class="card" style="max-width:340px;text-align:center">
+    <div style="font-size:32px">🔒</div>
+    <h3 class="mt-2" data-i18n="pages.admin_pin.title">Yönetici Paneli Kilidi</h3>
+    <p class="text-muted text-sm mt-1" data-i18n="pages.admin_pin.subtitle">Devam etmek için 4 haneli şifreyi girin.</p>
+    <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="admin-pin-input" class="mt-3" style="text-align:center;font-size:22px;letter-spacing:10px;width:150px" autocomplete="off">
+    <button class="btn btn-primary btn-block mt-3" id="admin-pin-submit" data-i18n="pages.admin_pin.unlock">Kilidi Aç</button>
+    <div class="text-sm mt-2" style="color:var(--danger);min-height:18px" id="admin-pin-error"></div>
+  </div>
+</div>
+
+<script type="module" src="mudur.page.js"></script>
+</body>
+</html>

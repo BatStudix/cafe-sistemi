@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="../images/logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servio</title>
+<meta name="theme-color" content="#0f1a17">
+<link rel="stylesheet" href="../src/styles/main.css?v=2">
+<style>
+  .salon-tabs { display: flex; align-items: center; gap: 26px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .salon-tab { background: none; border: none; padding: 12px 2px; font-weight: 600; font-size: 14px; color: var(--text-muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .salon-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+  body { margin: 0; }
+</style>
+<script src="../env.js"></script>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<noscript>Bu sayfa JavaScript gerektirir / This page requires JavaScript.</noscript>
+<script type="module" src="restaurant.page.js"></script>
+</body>
+</html>

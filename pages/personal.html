@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personel Paneli · Servio</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="stylesheet" href="../src/styles/main.css?v=2">
+<script src="../env.js"></script>
+<style>
+  /* ---- Ortak (Garson/Kasa) ---- */
+  .salon-tabs { display: flex; align-items: center; gap: 26px; border-bottom: 1px solid var(--border); margin-bottom: 20px; overflow-x: auto; }
+  .salon-tab {
+    background: none; border: none; padding: 10px 2px 12px; font-weight: 600; font-size: 14px;
+    color: var(--text-muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .salon-tab:hover { color: var(--text); }
+  .salon-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+  .salon-tab-count { color: var(--text-faint); font-weight: 500; font-size: 12px; }
+  .staff-login-card { max-width: 360px; width: 100%; }
+  .staff-login-icon { width: 52px; height: 52px; border-radius: 14px; background: var(--brand); color: #1A1405; display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 14px; }
+
+  /* ---- Garson ---- */
+  .table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+  .table-tile { border-radius: var(--radius-lg); padding: 16px; cursor: pointer; border: 1px solid var(--border); background: var(--bg-elevated); transition: transform .1s; }
+  .table-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .table-tile .t-label { font-weight: 700; font-size: 15px; }
+  .table-tile .t-cap { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+  .table-tile.AVAILABLE { border-color: var(--success); background: var(--success-subtle); }
+  .table-tile.OCCUPIED { border-color: var(--danger); background: var(--danger-subtle); }
+  .table-tile.WAITING_FOR_WAITER { border-color: var(--warning); background: var(--warning-subtle); animation: pulse 1.4s infinite; }
+  .table-tile.WAITING_FOR_PAYMENT { border-color: var(--brand); background: var(--brand-subtle); }
+  .table-tile.CLEANING { border-color: var(--border-strong); background: var(--bg-subtle); }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(217,119,6,.3);} 50% { box-shadow: 0 0 0 6px rgba(217,119,6,0);} }
+  .request-item { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
+  .requests-bell-wrap { position: relative; }
+  .req-count-badge {
+    position: absolute; top: -6px; inset-inline-end: -6px; min-width: 18px; height: 18px;
+    padding: 0 4px; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    border-radius: 999px; background: var(--danger); color: #fff; animation: pulse-badge 1.4s infinite;
+  }
+  @keyframes pulse-badge { 0%,100%{opacity:1} 50%{opacity:.55} }
+  .requests-popup {
+    position: fixed; top: 64px; inset-inline-end: 16px; width: min(320px, calc(100vw - 32px)); z-index: 60;   /* ekrana göre sabit: bellek/kenar taşması olmaz */
+    box-shadow: var(--shadow-lg); max-height: min(380px, calc(100vh - 88px)); overflow-y: auto;
+  }
+
+  /* ---- Mutfak ---- */
+  .kds-columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 1100px) { .kds-columns { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .kds-columns { grid-template-columns: 1fr; } .kds-col { max-height: 60vh; } }
+  .kds-col { background: var(--bg-elevated); border-radius: 14px; padding: 14px; overflow-y: auto; border: 1px solid var(--border); max-height: calc(100vh - 220px); }
+  .kds-col-header { font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 12px; display: flex; justify-content: space-between; color: var(--text-muted); }
+  .kds-card { background: var(--bg-subtle); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
+  .kds-card.delayed { border-color: #E2585A; box-shadow: 0 0 0 1px #E2585A; }
+  .kds-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .kds-order-num { font-weight: 700; font-size: 15px; font-family: "Fraunces", Georgia, serif; }
+  .kds-table { color: var(--brand); font-weight: 650; font-size: 13px; }
+  .kds-items { font-size: 13.5px; line-height: 1.6; }
+  .kds-note { background: rgba(224,129,58,.16); color: #F0A671; padding: 6px 8px; border-radius: 8px; font-size: 12.5px; margin-top: 6px; }
+  .kds-timer { font-size: 12px; color: var(--text-muted); }
+  .kds-timer.warn { color: #E0813A; font-weight: 700; }
+  .kds-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+  /* ---- Kasa ---- */
+  .bill-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .split-input { width: 90px; }
+  .table-grid-cashier { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 24px; }
+  @media (max-width: 1400px) { .table-grid-cashier { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 1100px) { .table-grid-cashier { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 760px) { .table-grid-cashier { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .table-grid-cashier { grid-template-columns: 1fr; } }
+  .table-tile-cashier {
+    border-radius: var(--radius-lg); padding: 18px 16px; border: 1px solid var(--border); background: var(--bg-elevated);
+    display: flex; flex-direction: column; gap: 8px; cursor: pointer; min-height: 100px;
+    transition: box-shadow .12s, transform .12s;
+  }
+  .table-tile-cashier:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .table-tile-cashier.selected { border-color: var(--brand); background: var(--brand-subtle); }
+  .table-tile-cashier .t-label { font-weight: 700; font-size: 18px; }
+  .table-tile-cashier .t-cap { color: var(--text-muted); font-size: 12.5px; }
+  .table-tile-cashier.AVAILABLE { border-color: var(--success); background: var(--success-subtle); }
+  .table-tile-cashier.OCCUPIED { border-color: var(--danger); background: var(--danger-subtle); }
+  .table-tile-cashier.WAITING_FOR_WAITER { border-color: var(--warning); background: var(--warning-subtle); }
+  .table-tile-cashier.WAITING_FOR_PAYMENT { border-color: var(--brand); background: var(--brand-subtle); }
+  .table-tile-cashier.CLEANING { border-color: var(--border-strong); background: var(--bg-subtle); }
+
+  /* ---- Yönetici (mini) ---- */
+  .y-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .y-stat-card { padding: 18px; }
+  .y-stat-card .y-stat-label { color: var(--text-muted); font-size: 13px; margin-bottom: 6px; }
+  .y-stat-card .y-stat-val { font-size: 26px; font-weight: 700; font-family: "Fraunces", Georgia, serif; }
+
+  /* Masa detayı (sipariş ekranı) tam ekran açılır — telefonda/kasada rahat kullanım için. */
+  #table-modal-overlay { padding: 0; align-items: stretch; }
+  #table-modal-overlay .table-detail-modal { width: 100%; max-width: none; height: 100dvh; max-height: none; border-radius: 0; display: flex; flex-direction: column; animation: none; }
+  #table-modal-overlay .modal-header { flex: none; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  #table-modal-overlay #modal-body { flex: 1; overflow-y: auto; padding-top: 12px; }
+  body:has(#table-modal-overlay:not(.hidden)) .mobile-nav-toggle { display: none; }   /* tam ekran masa modalı hamburger menünün üstüne çıkmasın */
+</style>
+</head>
+<body>
+
+<!-- Personel Giriş Ekranı (oturum yoksa gösterilir; girince bu cihazda hatırlanır) -->
+<div class="modal-overlay" id="p-login-overlay">
+  <div class="card staff-login-card">
+    <div class="staff-login-icon">🧑‍🍳</div>
+    <h2 style="text-align:center" data-i18n="auth.welcome_back">Tekrar hoş geldiniz</h2>
+    <p class="text-muted text-sm mt-1" style="text-align:center" data-i18n="pages.waiter.login_subtitle">Bu cihazda giriş yapın — bir dahaki sefere otomatik hatırlanır.</p>
+    <form id="p-login-form" class="flex flex-col gap-3 mt-3">
+      <div class="field">
+        <label data-i18n="pages.staff.username_label">Kullanıcı Adı</label>
+        <input type="text" id="p-username" required autocomplete="username" data-i18n-placeholder="pages.staff.username_placeholder" placeholder="ahmet.yilmaz">
+      </div>
+      <div class="field">
+        <label data-i18n="pages.staff.staff_code_label">Personel ID (5 hane)</label>
+        <input type="text" id="p-staff-code" required inputmode="numeric" maxlength="5" autocomplete="off" data-i18n-placeholder="pages.staff.staff_code_placeholder" placeholder="48213">
+      </div>
+      <div class="field">
+        <label data-i18n="auth.password">Şifre</label>
+        <input type="password" id="p-password" required autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" id="p-login-btn" data-i18n="common.login">Giriş Yap</button>
+    </form>
+  </div>
+</div>
+
+<div class="app-shell hidden" id="app-shell-root">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><img src="../images/logo.png" alt="Servio" width="22" height="22" style="display:block;object-fit:contain"><span>Servio</span></div>
+    <div class="text-sm text-muted" id="sidebar-hello" style="padding:0 14px 10px"></div>
+    <div id="nc-mount" style="padding:0 14px 10px"></div>
+    <div class="nav-item" id="nav-garson" data-view="garson">🍽️ <span data-i18n="nav.tables">Masalar</span></div>
+    <div class="nav-item" id="nav-mutfak" data-view="mutfak">👨‍🍳 <span data-i18n="pages.staff.kitchen">Mutfak</span></div>
+    <div class="nav-item" id="nav-kasa" data-view="kasa">💳 <span data-i18n="nav.payments">Kasa</span></div>
+    <div class="nav-item" id="nav-teslimat" data-view="teslimat">🛵 <span data-i18n="del.nav">Teslimat</span></div>
+    <div class="nav-item" id="nav-yonetici" data-view="yonetici">🗂️ <span data-i18n="pages.staff.manager">Yönetici</span></div>
+    <div style="flex:1"></div>
+    <div class="nav-item" id="nav-ayarlar" data-view="ayarlar">⚙️ <span data-i18n="nav.settings">Ayarlar</span></div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- ================= GARSON ================= -->
+    <div id="view-garson">
+      <div class="topbar">
+        <div><h1 data-i18n="nav.tables">Masalar</h1><p class="card-subtitle" id="staff-name-label"></p></div>
+        <div class="flex gap-2 items-center">
+          <div class="requests-bell-wrap">
+            <button class="btn btn-secondary btn-icon" id="requests-bell-btn" data-i18n-title="pages.waiter.pending_requests" title="Bekleyen İstekler">
+              🔔<span class="req-count-badge hidden" id="req-count-badge"></span>
+            </button>
+            <div class="card requests-popup hidden" id="requests-popup">
+              <div class="card-title mb-2" data-i18n="pages.waiter.pending_requests">Bekleyen İstekler</div>
+              <div id="requests-list"><div class="empty-state"><div class="icon">✓</div><div data-i18n="pages.waiter.no_pending_requests">Bekleyen istek yok</div></div></div>
+            </div>
+          </div>
+          <button class="btn btn-secondary" id="g-refresh-btn">🔄 <span data-i18n="pages.waiter.refresh">Yenile</span></button>
+        </div>
+      </div>
+      <div id="g-salon-tabs" class="salon-tabs"></div>
+      <div class="table-grid" id="g-table-grid"></div>
+    </div>
+
+    <!-- ================= MUTFAK ================= -->
+    <div id="view-mutfak" class="hidden">
+      <div class="topbar">
+        <div><h1 data-i18n="pages.kitchen.title">Mutfak Ekranı</h1></div>
+        <div class="flex gap-2 items-center">
+          <label class="flex items-center gap-1 text-sm"><input type="checkbox" id="m-sound-toggle" checked> <span data-i18n="pages.kitchen.sound_notification">Sesli bildirim</span></label>
+        </div>
+      </div>
+      <div class="kds-columns">
+        <div class="kds-col"><div class="kds-col-header"><span data-i18n="nav.kitchen_new">Yeni</span><span id="m-count-new">0</span></div><div id="m-col-new"></div></div>
+        <div class="kds-col"><div class="kds-col-header"><span data-i18n="nav.kitchen_preparing">Hazırlanıyor</span><span id="m-count-preparing">0</span></div><div id="m-col-preparing"></div></div>
+        <div class="kds-col"><div class="kds-col-header"><span data-i18n="nav.kitchen_ready">Hazır</span><span id="m-count-ready">0</span></div><div id="m-col-ready"></div></div>
+        <div class="kds-col"><div class="kds-col-header"><span data-i18n="nav.kitchen_done">Tamamlandı</span><span id="m-count-completed">0</span></div><div id="m-col-completed"></div></div>
+      </div>
+    </div>
+
+    <!-- ================= KASA ================= -->
+    <div id="view-kasa" class="hidden">
+      <div class="topbar"><h1 data-i18n="nav.payments">Kasa</h1></div>
+      <div id="k-salon-tabs" class="salon-tabs"></div>
+      <div id="k-salons-container"></div>
+      <div class="grid grid-cols-2" style="align-items:start">
+        <div class="card" id="k-bill-card">
+          <div class="empty-state"><div class="icon">🧾</div><div data-i18n="pages.cashier.select_table_to_pay">Ödeme almak için bir masa seçin</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="pages.cashier.recent_payments">Son Ödemeler</div>
+          <div class="table-wrap mt-2">
+            <table>
+              <thead><tr><th data-i18n="pages.cashier.table_col">Masa</th><th data-i18n="pages.cashier.amount_col">Tutar</th><th data-i18n="pages.cashier.method_col">Yöntem</th><th data-i18n="pages.cashier.time_col">Saat</th></tr></thead>
+              <tbody id="k-payments-history"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= YÖNETİCİ (mini) ================= -->
+    <div id="view-teslimat" class="hidden"><div id="teslimat-root"></div></div>
+
+    <div id="view-yonetici" class="hidden">
+      <div class="topbar"><h1 data-i18n="pages.staff.manager">Yönetici</h1><p class="card-subtitle" data-i18n="pages.report.subtitle_mini">Bugünün özeti.</p></div>
+      <div class="y-stat-grid">
+        <div class="card y-stat-card"><div class="y-stat-label" data-i18n="pages.dashboard.today_revenue">Bugünkü Ciro</div><div class="y-stat-val" id="y-revenue">—</div></div>
+        <div class="card y-stat-card"><div class="y-stat-label" data-i18n="pages.dashboard.order_count">Sipariş Sayısı</div><div class="y-stat-val" id="y-orders">—</div></div>
+        <div class="card y-stat-card"><div class="y-stat-label" data-i18n="pages.dashboard.avg_basket">Ortalama Sepet</div><div class="y-stat-val" id="y-avg">—</div></div>
+        <div class="card y-stat-card"><div class="y-stat-label" data-i18n="pages.dashboard.pending_orders">Bekleyen Sipariş</div><div class="y-stat-val" id="y-pending">—</div></div>
+        <div class="card y-stat-card"><div class="y-stat-label" data-i18n="pages.dashboard.occupied">Dolu Masa</div><div class="y-stat-val" id="y-occupied">—</div></div>
+        <div class="card y-stat-card"><div class="y-stat-label" data-i18n="pages.dashboard.available">Müsait Masa</div><div class="y-stat-val" id="y-available">—</div></div>
+      </div>
+      <a href="mudur.html" class="btn btn-secondary mt-4" data-i18n="pages.staff.full_panel_link">Tam Yönetici Paneline Git →</a>
+    </div>
+
+    <!-- ================= AYARLAR ================= -->
+    <div id="view-ayarlar" class="hidden">
+      <div class="topbar"><h1 data-i18n="nav.settings">Ayarlar</h1></div>
+      <div class="card" style="max-width:420px">
+        <div class="flex items-center justify-between mt-1">
+          <span data-i18n="pages.waiter.enable_push">Bildirimleri Aç</span>
+          <button class="btn btn-secondary btn-sm" id="a-push-toggle-btn"><span id="a-push-toggle-label">—</span></button>
+        </div>
+        <div class="flex items-center justify-between mt-3">
+          <span data-i18n="common.theme">Tema</span>
+          <button class="btn btn-secondary btn-sm" id="a-theme-toggle-btn" data-i18n-aria-label="common.theme_toggle_aria" aria-label="Theme">🌓</button>
+        </div>
+        <div class="flex items-center justify-between mt-3">
+          <span data-i18n="common.language">Dil</span>
+          <button class="btn btn-secondary btn-sm" id="a-lang-toggle-btn" data-i18n-aria-label="common.lang_toggle_aria" aria-label="Language">🌐</button>
+        </div>
+        <hr class="mt-4 mb-3">
+        <p class="text-muted text-sm" data-i18n="pages.staff.switch_account_hint">Farklı bir personel hesabıyla giriş yapmak için çıkış yapın.</p>
+        <button class="btn btn-danger btn-block mt-2" id="a-logout-btn">↩ <span data-i18n="common.logout">Çıkış Yap</span></button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Masa Detay Modalı (Garson) -->
+<div class="modal-overlay hidden" id="table-modal-overlay">
+  <div class="modal table-detail-modal">
+    <div class="modal-header">
+      <h3 id="modal-table-title"></h3>
+      <button class="btn btn-ghost btn-icon" id="close-modal-btn" aria-label="Close" data-i18n-aria-label="common.close">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script type="module" src="personal.page.js"></script>
+</body>
+</html>

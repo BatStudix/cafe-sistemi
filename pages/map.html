@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giriş · Servio</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="stylesheet" href="../src/styles/main.css?v=2">
+<script src="../env.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --mg-ink:       #0C1512;
+  --mg-ink-2:     #10201A;
+  --mg-ink-3:     #162B23;
+  --mg-line:      #1F3A30;
+  --mg-line-soft: #182D25;
+  --mg-bone:      #F2EDE3;
+  --mg-bone-2:    #C3CCC3;
+  --mg-bone-3:    #8B978E;
+  --mg-brass:     #D8B24C;
+}
+:root[data-theme="light"] {
+  --mg-ink:       #F5F1E7;
+  --mg-ink-2:     #FFFFFF;
+  --mg-ink-3:     #ECE5D3;
+  --mg-line:      #DCD3BB;
+  --mg-line-soft: #E7E0CB;
+  --mg-bone:      #16231C;
+  --mg-bone-2:    #3E4C41;
+  --mg-bone-3:    #71806F;
+  --mg-brass:     #A6821F;
+}
+html, body { background: var(--mg-ink); transition: background .2s ease; }
+body {
+  margin: 0; min-height: 100vh; color: var(--mg-bone);
+  font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex; align-items: center; justify-content: center; padding: 28px;
+}
+.hidden { display: none !important; }
+.mg-theme-toggle {
+  position: fixed; top: 20px; inset-inline-end: 20px; z-index: 20;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--mg-line);
+  background: transparent; color: var(--mg-bone); cursor: pointer; font-size: 16px;
+}
+.mg-theme-toggle:hover { background: rgba(242,237,227,.06); border-color: var(--mg-bone-3); }
+.mg-map-wrap { width: 100%; max-width: 420px; text-align: center; }
+.mg-brand { display: inline-flex; align-items: center; gap: 11px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; color: var(--mg-bone); text-decoration: none; margin-bottom: 34px; }
+.mg-map-wrap h1 { font-family: "Fraunces", Georgia, serif; font-weight: 500; font-size: 28px; margin: 0 0 8px; letter-spacing: -.015em; }
+.mg-map-wrap p { color: var(--mg-bone-3); font-size: 14.5px; margin: 0 0 30px; }
+.mg-role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mg-role-card {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 32px 16px; border-radius: 16px; border: 1px solid var(--mg-line);
+  background: var(--mg-ink-2); color: var(--mg-bone); cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: 600;
+  transition: border-color .16s, background .16s, transform .12s;
+}
+.mg-role-card:hover { border-color: var(--mg-brass); background: var(--mg-ink-3); transform: translateY(-2px); }
+.mg-role-icon { font-size: 30px; }
+@media (prefers-reduced-motion: reduce) { .mg-role-card { transition: none !important; } }
+</style>
+</head>
+<body>
+<button type="button" id="theme-toggle-btn" class="mg-theme-toggle" data-i18n-aria-label="common.theme_toggle_aria" aria-label="Tema değiştir">🌙</button>
+
+<div class="mg-map-wrap">
+  <a href="../index.html" class="mg-brand">
+    <img src="../images/logo.png" alt="Servio" width="26" height="26" style="display:block;object-fit:contain">
+    <span>Servio</span>
+  </a>
+
+  <!-- ROL SEÇİMİ -->
+  <div id="role-choice-panel">
+    <h1 data-i18n="auth.choose_role_title">Nasıl devam etmek istersiniz?</h1>
+    <p data-i18n="auth.choose_role_subtitle">Girmek istediğiniz paneli seçin.</p>
+    <div class="mg-role-grid">
+      <button type="button" class="mg-role-card" id="role-choice-manager">
+        <span class="mg-role-icon">🗂️</span><span data-i18n="auth.role_manager">Müdür</span>
+      </button>
+      <button type="button" class="mg-role-card" id="role-choice-staff">
+        <span class="mg-role-icon">🧑‍🍳</span><span data-i18n="auth.role_staff">Personel</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="map.page.js"></script>
+</body>
+</html>

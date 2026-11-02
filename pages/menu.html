@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Menü · Servio</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="stylesheet" href="../src/styles/main.css?v=2">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="../env.js"></script>
+<style>
+/* ==========================================================================
+   SERVIO · LUX MENU
+   Tek bir jeton (token) katmanı, üç ekranı da yönetir.
+   Marka rengini değiştirmek için sadece --lux-brass / --lux-brass-deep yeter.
+   ========================================================================== */
+
+/* ---- 1. Jetonlar ------------------------------------------------------- */
+body {
+  --lux-ink:        #0B1410;
+  --lux-ink-2:      #101C17;
+  --lux-ink-3:      #16241E;
+  --lux-line:       #23372F;
+  --lux-line-soft:  #1A2B24;
+  --lux-bone:       #F3EEE4;
+  --lux-bone-2:     #C2CCC3;
+  --lux-bone-3:     #8A968D;
+  --lux-brass:      #D8B24C;
+  --lux-brass-deep: #A8842B;
+  --lux-brass-ink:  #17120A;
+  --lux-brass-wash: rgba(216,178,76,.10);
+  --lux-shadow:     0 28px 70px -34px rgba(0,0,0,.85);
+  --lux-glass:      rgba(11,20,16,.78);
+
+  --lux-serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+  --lux-sans:  "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --lux-r-sm: 8px;  --lux-r-md: 12px;  --lux-r-lg: 18px;  --lux-r-xl: 26px;
+  --lux-s-1: 8px; --lux-s-2: 14px; --lux-s-3: 20px; --lux-s-4: 28px; --lux-s-5: 40px;
+  --lux-ease: cubic-bezier(.2,.7,.3,1);
+
+  background: var(--lux-ink);
+  color: var(--lux-bone);
+  font-family: var(--lux-sans);
+  color-scheme: dark;
+}
+:root[data-theme="light"] body {
+  --lux-ink:        #F6F2E8;
+  --lux-ink-2:      #FFFFFF;
+  --lux-ink-3:      #FBF8F0;
+  --lux-line:       #E0D7C0;
+  --lux-line-soft:  #EDE6D4;
+  --lux-bone:       #14201A;
+  --lux-bone-2:     #3C4A40;
+  --lux-bone-3:     #6E7D6D;
+  --lux-brass:      #96731A;
+  --lux-brass-deep: #7C5F16;
+  --lux-brass-ink:  #FFFDF6;
+  --lux-brass-wash: rgba(150,115,26,.08);
+  --lux-shadow:     0 24px 60px -34px rgba(46,38,14,.45);
+  --lux-glass:      rgba(246,242,232,.82);
+  color-scheme: light;
+}
+
+/* ---- 2. Temel ---------------------------------------------------------- */
+/* Duyarlı sütun genişliği: telefon 480px, tablet 720px, masaüstü 860px (sabit 480px'de büyük ekranda dar bir şerit kalıyordu). */
+:root { --col: 480px; }
+@media (min-width: 820px) { :root { --col: 720px; } }
+@media (min-width: 1200px) { :root { --col: 860px; } }
+html, body, .mobile-shell { height: 100%; }
+.mobile-shell { max-width: var(--col); }
+.screen { min-height: 100%; }
+.hidden { display: none !important; }   /* ID'li ekranların display:flex'ini yener */
+
+body::after {                            /* ince film grenİ — "pahalı" doku */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.mobile-shell { background: var(--lux-ink); }
+
+::selection { background: var(--lux-brass); color: var(--lux-brass-ink); }
+
+:where(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--lux-brass);
+  outline-offset: 2px;
+  border-radius: var(--lux-r-sm);
+}
+
+/* ---- 3. Tipografi yardımcıları ----------------------------------------- */
+.lx-eyebrow {
+  font-size: 10.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--lux-brass);
+}
+.lx-serif { font-family: var(--lux-serif); font-weight: 500; letter-spacing: -.005em; }
+.lx-num   { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+/* Pirinç süs: ——◆—— */
+.lx-ornament { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.lx-ornament::before, .lx-ornament::after {
+  content: ""; height: 1px; width: 34px;
+  background: linear-gradient(90deg, transparent, var(--lux-brass-deep));
+}
+.lx-ornament::after { background: linear-gradient(90deg, var(--lux-brass-deep), transparent); }
+.lx-diamond { width: 5px; height: 5px; background: var(--lux-brass); transform: rotate(45deg); }
+
+/* ---- 4. Düğmeler -------------------------------------------------------- */
+.hero-toggle-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--lux-line); background: var(--lux-ink-2); color: var(--lux-bone-2);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--lux-sans); font-size: 11.5px; font-weight: 600; letter-spacing: .08em;
+  flex-shrink: 0; transition: border-color .18s var(--lux-ease), color .18s var(--lux-ease), transform .18s var(--lux-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-toggle-btn svg { width: 18px; height: 18px; }
+.hero-toggle-btn:hover { border-color: var(--lux-brass-deep); color: var(--lux-brass); }
+.hero-toggle-btn:active { transform: scale(.94); }
+
+.lx-btn {
+  font-family: var(--lux-sans); font-size: 12px; font-weight: 650;
+  letter-spacing: .14em; text-transform: uppercase;
+  min-height: 52px; padding: 15px 24px; border-radius: var(--lux-r-md);
+  border: 1px solid transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  transition: transform .16s var(--lux-ease), background .18s var(--lux-ease), border-color .18s var(--lux-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.lx-btn svg { width: 16px; height: 16px; }
+.lx-btn:active { transform: translateY(1px) scale(.995); }
+.lx-btn--brass {
+  background: linear-gradient(180deg, var(--lux-brass), var(--lux-brass-deep));
+  border-color: var(--lux-brass-deep); color: var(--lux-brass-ink);
+  box-shadow: 0 18px 36px -22px rgba(216,178,76,.55);
+}
+.lx-btn--brass:hover { filter: brightness(1.06); }
+.lx-btn--ghost {
+  background: transparent; border-color: var(--lux-line); color: var(--lux-bone-2);
+}
+.lx-btn--ghost:hover { border-color: var(--lux-brass-deep); color: var(--lux-brass); }
+
+/* ==========================================================================
+   EKRAN 1 · Karşılama
+   ========================================================================== */
+#screen-welcome {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 56px 28px calc(48px + env(safe-area-inset-bottom));
+  min-height: 100vh; min-height: 100dvh; position: relative;
+  background: var(--lux-ink); color: var(--lux-bone); overflow: hidden;
+}
+#screen-welcome::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(540px 340px at 82% -8%, rgba(216,178,76,.15), transparent 62%),
+    radial-gradient(460px 300px at 2% 106%, rgba(79,168,122,.10), transparent 60%);
+}
+#screen-welcome::after {                 /* ince pirinç çerçeve */
+  content: ""; position: absolute; inset: 14px; pointer-events: none;
+  border: 1px solid var(--lux-line-soft); border-radius: 6px;
+}
+#screen-welcome > *:not(.welcome-toggle-row) { position: relative; z-index: 1; }
+
+.welcome-toggle-row {
+  position: absolute; top: calc(24px + env(safe-area-inset-top)); inset-inline-end: 24px;
+  display: flex; gap: 8px; z-index: 3;
+}
+
+.lx-reveal { opacity: 0; animation: lx-in .62s var(--lux-ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes lx-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.welcome-eyebrow { margin-bottom: 26px; }
+
+.welcome-logo-frame {
+  width: 120px; height: 120px; border-radius: 50%; background: var(--lux-ink-2);
+  border: 1px solid var(--lux-brass-deep);
+  box-shadow: 0 0 0 1px var(--lux-line-soft) inset, 0 0 0 8px var(--lux-brass-wash), var(--lux-shadow);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 26px;
+}
+.welcome-logo-frame img { width: 100%; height: 100%; object-fit: cover; }
+.hero-logo {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  color: var(--lux-brass); font-family: var(--lux-serif); font-weight: 500; font-size: 44px;
+}
+
+#restaurant-name-welcome {
+  font-family: var(--lux-serif); font-weight: 500; letter-spacing: -.01em;
+  font-size: clamp(34px, 10.5vw, 46px); line-height: 1.08; color: var(--lux-bone);
+  max-width: 14ch; margin: 0;
+}
+#screen-welcome p {
+  font-size: 13px; margin-top: 12px; color: var(--lux-bone-3);
+  letter-spacing: .13em; text-transform: uppercase; font-weight: 500;
+}
+.welcome-divider { margin: 30px 0 34px; }
+#go-to-menu-btn { width: 100%; max-width: 290px; }
+.welcome-lang-pill {
+  margin-top: 16px; padding: 9px 18px; border-radius: 999px;
+  border: 1px solid var(--lux-line); background: transparent; color: var(--lux-bone-2);
+  font-family: var(--lux-sans); font-size: 12.5px; font-weight: 600; letter-spacing: .04em;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+  transition: border-color .18s var(--lux-ease), color .18s var(--lux-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.welcome-lang-pill svg { width: 15px; height: 15px; }
+.welcome-lang-pill:hover { border-color: var(--lux-brass-deep); color: var(--lux-brass); }
+#table-label-welcome {
+  margin-top: 26px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--lux-bone-3); border: 1px solid var(--lux-line); border-radius: 999px;
+  padding: 9px 18px; display: inline-block;
+}
+#table-label-welcome:empty { display: none; }
+
+/* ==========================================================================
+   EKRAN 2 · Kategoriler & Arama
+   ========================================================================== */
+.browse-topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
+  position: sticky; top: 0; z-index: 6;
+  background: var(--lux-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--lux-line-soft);
+}
+.browse-topbar-title {
+  flex: 1; min-width: 0; font-family: var(--lux-serif); font-weight: 500;
+  font-size: 18px; letter-spacing: -.01em; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.browse-toggle-row { display: flex; gap: 6px; flex-shrink: 0; }
+
+.search-bar { padding: var(--lux-s-3) 18px 4px; }
+.lx-search { position: relative; display: flex; align-items: center; }
+.lx-search > svg {
+  position: absolute; inset-inline-start: 16px; width: 17px; height: 17px;
+  color: var(--lux-bone-3); pointer-events: none;
+}
+#search-input {
+  width: 100%; height: 50px; padding: 0 46px; border-radius: var(--lux-r-md);
+  background: var(--lux-ink-2); border: 1px solid var(--lux-line); color: var(--lux-bone);
+  font-family: var(--lux-sans); font-size: 15px; letter-spacing: .01em;
+  transition: border-color .18s var(--lux-ease);
+}
+#search-input::placeholder { color: var(--lux-bone-3); }
+#search-input:focus { border-color: var(--lux-brass-deep); outline: none; }
+.lx-search-clear {
+  position: absolute; inset-inline-end: 6px; width: 38px; height: 38px; border: 0;
+  background: transparent; color: var(--lux-bone-3); cursor: pointer;
+  display: none; align-items: center; justify-content: center; border-radius: 50%;
+}
+.lx-search-clear svg { width: 15px; height: 15px; }
+.lx-search.is-filled .lx-search-clear { display: flex; }
+
+/* Bölüm başlığı */
+.section-title {
+  padding: var(--lux-s-5) 18px var(--lux-s-2);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+}
+.section-title-main { display: flex; flex-direction: column; gap: 6px; }
+.section-title-main .lx-h {
+  font-family: var(--lux-serif); font-weight: 500; font-size: 26px; letter-spacing: -.01em;
+  line-height: 1;
+}
+.section-title-link {
+  font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--lux-brass); text-decoration: none; padding: 8px 0 8px 8px; white-space: nowrap;
+}
+.section-rule { height: 1px; background: var(--lux-line-soft); margin: 0 18px; }
+
+/* Kategori kartları — tam kanama görsel + karartma + serif ad */
+.category-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  padding: var(--lux-s-3) 18px var(--lux-s-3);
+}
+@media (min-width: 820px) { .category-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; padding-inline: 24px; } }
+.category-tile {
+  position: relative; cursor: pointer; border-radius: var(--lux-r-lg); overflow: hidden;
+  aspect-ratio: 1 / 1.12; background: var(--lux-ink-2); border: 1px solid var(--lux-line-soft);
+  box-shadow: var(--lux-shadow);
+  transition: transform .22s var(--lux-ease), border-color .22s var(--lux-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.category-tile:active { transform: scale(.975); }
+.category-tile:hover { border-color: var(--lux-brass-deep); }
+.category-tile-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--lux-bone-3); background: var(--lux-ink-3);
+  transition: transform .5s var(--lux-ease);
+}
+.category-tile:hover .category-tile-img { transform: scale(1.04); }
+.category-tile::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,14,11,.05) 0%, rgba(8,14,11,.45) 48%, rgba(8,14,11,.90) 100%);
+}
+.category-tile-body {
+  position: absolute; inset-inline: 0; bottom: 0; z-index: 2;
+  padding: 14px 12px 16px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.category-tile-index {
+  font-size: 9.5px; font-weight: 600; letter-spacing: .2em; color: var(--lux-brass);
+  font-variant-numeric: tabular-nums;
+}
+.category-tile-name {
+  font-family: var(--lux-serif); font-weight: 500; font-size: 19px; line-height: 1.15;
+  color: #F3EEE4; text-shadow: 0 1px 14px rgba(0,0,0,.6);
+}
+.category-tile-count { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: rgba(243,238,228,.62); }
+
+/* ==========================================================================
+   Ürün kartları — klasik menü "nokta dizisi" (leader dots)
+   ========================================================================== */
+.items-list { padding: 0 18px; display: flex; flex-direction: column; gap: 0; }
+.item-card {
+  display: flex; gap: 14px; align-items: flex-start; cursor: pointer;
+  padding: 16px 0; border-bottom: 1px solid var(--lux-line-soft); background: transparent;
+  transition: opacity .18s var(--lux-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.item-card:last-child { border-bottom: 0; }
+.item-card:active { opacity: .6; }
+.item-thumb {
+  width: 78px; height: 78px; border-radius: var(--lux-r-md); flex-shrink: 0; object-fit: cover;
+  background: var(--lux-ink-3); border: 1px solid var(--lux-line-soft);
+  display: flex; align-items: center; justify-content: center; color: var(--lux-bone-3);
+}
+.item-thumb svg { width: 26px; height: 26px; opacity: .55; }
+.item-info { flex: 1; min-width: 0; }
+.item-headline { display: flex; align-items: baseline; gap: 0; }
+.item-name {
+  font-family: var(--lux-serif); font-weight: 600; font-size: 19px; line-height: 1.2;
+  color: var(--lux-bone); letter-spacing: -.005em;
+}
+.item-leader {
+  flex: 1; min-width: 14px; margin: 0 8px;
+  border-bottom: 1px dotted var(--lux-line); transform: translateY(-5px);
+}
+.item-price {
+  font-size: 14px; font-weight: 600; color: var(--lux-brass); white-space: nowrap;
+  font-variant-numeric: tabular-nums; letter-spacing: .01em;
+}
+.item-price--old { color: var(--lux-bone-3); text-decoration: line-through; font-weight: 500; margin-inline-end: 7px; }
+.item-desc {
+  color: var(--lux-bone-3); font-size: 13px; line-height: 1.55; margin-top: 5px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.lx-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.lx-tag {
+  font-size: 9.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px; border: 1px solid var(--lux-brass-deep);
+  color: var(--lux-brass); background: var(--lux-brass-wash);
+}
+.lx-tag--danger { border-color: #B3574A; color: #E08878; background: rgba(179,87,74,.10); }
+
+/* Yükleme iskeleti — CLS'i sıfırlar */
+.lx-skeleton { padding: 0 18px; display: flex; flex-direction: column; gap: 22px; }
+.lx-sk-row { display: flex; gap: 14px; }
+.lx-sk-box, .lx-sk-line {
+  background: linear-gradient(90deg, var(--lux-ink-2) 25%, var(--lux-ink-3) 37%, var(--lux-ink-2) 63%);
+  background-size: 400% 100%; animation: lx-shimmer 1.5s linear infinite; border-radius: var(--lux-r-sm);
+}
+.lx-sk-box { width: 78px; height: 78px; border-radius: var(--lux-r-md); flex-shrink: 0; }
+.lx-sk-line { height: 12px; }
+@keyframes lx-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+.empty-state { padding: 64px 24px; text-align: center; color: var(--lux-bone-3); }
+.empty-state svg { width: 30px; height: 30px; margin-bottom: 16px; opacity: .5; }
+.empty-state div { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+
+/* ==========================================================================
+   EKRAN 3 · Kategori detayı
+   ========================================================================== */
+.category-banner { position: relative; }
+.category-banner-img {
+  width: 100%; height: 240px; object-fit: cover; display: block; background: var(--lux-ink-3);
+}
+.category-banner::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,14,11,.55) 0%, rgba(8,14,11,.12) 38%, var(--lux-ink) 100%);
+}
+:root[data-theme="light"] .category-banner::after {
+  background: linear-gradient(180deg, rgba(20,32,26,.35) 0%, rgba(20,32,26,.05) 38%, var(--lux-ink) 100%);
+}
+.category-banner-back {
+  position: absolute !important; top: calc(16px + env(safe-area-inset-top)) !important;
+  inset-inline-start: 16px; z-index: 3; margin: 0 !important;
+  background: var(--lux-glass) !important; backdrop-filter: blur(12px);
+}
+.category-banner.is-empty { padding: calc(14px + env(safe-area-inset-top)) 0 0 18px; }
+.category-banner.is-empty::after { display: none; }
+.category-banner.is-empty .category-banner-back { position: static !important; }
+
+.category-title-row {
+  padding: var(--lux-s-2) 18px var(--lux-s-3); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  margin-top: -46px; position: relative; z-index: 2;
+}
+.category-banner.is-empty + .category-title-row { margin-top: 0; padding-top: var(--lux-s-3); }
+#category-title {
+  font-family: var(--lux-serif); font-weight: 500; font-size: clamp(30px, 8.5vw, 38px);
+  line-height: 1.1; letter-spacing: -.01em; margin: 0;
+}
+
+/* ==========================================================================
+   Alt çubuk · FAB · Sayfalar (sheets)
+   ========================================================================== */
+.bottom-bar {
+  /* main.css'teki genel .bottom-bar (left:50% + translateX(-50%) + width:100%) ile ÇAKIŞIYORDU: çubuk yarım ekran kayıyordu
+     (RTL/Arapça'da dar ekranda yarısı görünmüyordu). Bu sayfada çubuk kendi kendini ortalar. */
+  position: fixed; bottom: 0; inset-inline: 0; z-index: 50;
+  display: flex; gap: 10px; max-width: var(--col); margin: 0 auto;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  background: var(--lux-glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--lux-line-soft);
+}
+#bottom-bar { transform: none; width: auto; left: 0; right: 0; box-shadow: none; }   /* main.css'in genel .bottom-bar kuralını ezer (id özgüllüğü) */
+.bottom-bar .lx-btn { flex: 1; min-height: 48px; padding: 13px 10px; font-size: 10.5px; letter-spacing: .12em; }
+.mobile-shell { padding-bottom: 0; }
+.screen:not(#screen-welcome) { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+
+/* ---- Bildirim onay kartı (yumuşak izin isteme) ---- */
+.push-card {
+  position: fixed; z-index: 55; inset-inline: 12px; margin: 0 auto; max-width: min(calc(var(--col) - 24px), 520px);
+  bottom: calc(84px + env(safe-area-inset-bottom)); padding: 16px 18px;
+  background: var(--lux-ink-2); border: 1px solid var(--lux-brass-deep); border-radius: var(--lux-r-lg, 18px);
+  box-shadow: 0 24px 60px -20px rgba(0,0,0,.7);
+}
+.push-card-title { font-family: var(--lux-serif, inherit); font-size: 19px; margin-bottom: 6px; }
+.push-card-body { font-size: 13.5px; line-height: 1.55; color: var(--lux-bone-2, inherit); margin: 0 0 12px; }
+.push-card-actions { display: flex; gap: 10px; }
+.push-card-actions .lx-btn { flex: 1; min-height: 44px; font-size: 11px; }
+body.push-card-open .fab-ai { bottom: calc(262px + env(safe-area-inset-bottom)); }
+.push-status { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 18px 20px; font-size: 12px; color: var(--lux-bone-2, inherit); }
+.push-status button { background: none; border: 0; color: var(--lux-brass); text-decoration: underline; cursor: pointer; font: inherit; padding: 4px 6px; }
+.fab-ai {
+  position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); inset-inline-end: max(18px, calc((100vw - var(--col)) / 2 + 18px));
+  width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--lux-brass-deep);
+  background: linear-gradient(180deg, var(--lux-brass), var(--lux-brass-deep)); color: var(--lux-brass-ink);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 51;
+  box-shadow: 0 20px 40px -18px rgba(216,178,76,.55);
+  transition: transform .18s var(--lux-ease);
+}
+.fab-ai svg { width: 22px; height: 22px; }
+.fab-ai:active { transform: scale(.93); }
+
+.sheet-overlay {
+  position: fixed; inset: 0; background: rgba(6,11,9,.62); z-index: 90;
+  display: flex; align-items: flex-end; backdrop-filter: blur(3px);
+  animation: lx-fade .2s var(--lux-ease) both;
+}
+@keyframes lx-fade { from { opacity: 0; } to { opacity: 1; } }
+.sheet {
+  background: var(--lux-ink-2); width: 100%; max-width: min(var(--col), 640px); margin: 0 auto;
+  border-radius: var(--lux-r-xl) var(--lux-r-xl) 0 0; max-height: 90vh; overflow-y: auto;
+  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--lux-line);
+  box-shadow: 0 -30px 70px -30px rgba(0,0,0,.7);
+  animation: lx-rise .3s var(--lux-ease) both;
+}
+@keyframes lx-rise { from { transform: translateY(22px); } to { transform: none; } }
+.sheet-handle { width: 42px; height: 4px; background: var(--lux-line); border-radius: 2px; margin: 0 auto 18px; }
+
+.lx-sheet-img { width: 100%; border-radius: var(--lux-r-lg); max-height: 230px; object-fit: cover; display: block; }
+.lx-sheet-title {
+  font-family: var(--lux-serif); font-weight: 500; font-size: 30px; line-height: 1.15;
+  margin: 18px 0 0; letter-spacing: -.01em;
+}
+.lx-sheet-desc { color: var(--lux-bone-3); font-size: 14px; line-height: 1.65; margin-top: 10px; }
+.lx-sheet-price {
+  display: flex; align-items: baseline; gap: 8px; margin-top: 16px;
+  font-size: 22px; font-weight: 600; color: var(--lux-brass); font-variant-numeric: tabular-nums;
+}
+.lx-sheet-price .item-price { font-size: 22px; }
+.lx-sheet-price .item-price--old { font-size: 15px; }
+.lx-meta { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--lux-line-soft); }
+.lx-meta + .lx-meta { margin-top: 14px; padding-top: 14px; }
+.lx-meta-label { font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--lux-brass); }
+.lx-meta-value { margin-top: 7px; font-size: 13.5px; line-height: 1.6; color: var(--lux-bone-2); }
+
+.lx-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lx-sheet-head h3 { font-family: var(--lux-serif); font-weight: 500; font-size: 24px; margin: 0; }
+
+.ai-msg {
+  padding: 11px 15px; border-radius: 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.55;
+  max-width: 86%; width: fit-content; white-space: pre-line;
+}
+.ai-msg.user { background: var(--lux-brass); color: var(--lux-brass-ink); margin-inline-start: auto; border-end-end-radius: 5px; font-weight: 500; }
+.ai-msg.assistant { background: var(--lux-ink-3); border: 1px solid var(--lux-line-soft); color: var(--lux-bone-2); border-end-start-radius: 5px; }
+.ai-rec-card {
+  display: flex; gap: 12px; align-items: center; background: var(--lux-ink-3);
+  border: 1px solid var(--lux-line-soft); border-radius: var(--lux-r-md); padding: 10px;
+  margin-top: 8px; cursor: pointer;
+}
+.ai-rec-card:hover { border-color: var(--lux-brass-deep); }
+.ai-suggest-chip {
+  padding: 9px 15px; border-radius: 999px; background: transparent; font-size: 12.5px;
+  cursor: pointer; border: 1px solid var(--lux-line); white-space: nowrap; color: var(--lux-bone-2);
+  transition: border-color .18s var(--lux-ease), color .18s var(--lux-ease);
+}
+.ai-suggest-chip:hover { border-color: var(--lux-brass-deep); color: var(--lux-brass); }
+#ai-input {
+  flex: 1; height: 46px; padding: 0 16px; border-radius: var(--lux-r-md);
+  background: var(--lux-ink-3); border: 1px solid var(--lux-line); color: var(--lux-bone);
+  font-family: var(--lux-sans); font-size: 14px;
+}
+#ai-input:focus { border-color: var(--lux-brass-deep); outline: none; }
+#ai-send-btn { width: 46px; height: 46px; min-height: 46px; padding: 0; flex-shrink: 0; }
+
+/* ---- Erişilebilirlik: hareket azaltma ---------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .lx-reveal { opacity: 1 !important; }
+}
+</style>
+</head>
+<body>
+<div class="mobile-shell">
+
+  <!-- EKRAN 1: Karşılama -->
+  <div class="screen" id="screen-welcome">
+    <div class="welcome-toggle-row">
+      <button id="theme-toggle-inline" class="hero-toggle-btn" data-i18n-aria-label="common.theme_toggle_aria" aria-label="Temayı değiştir"></button>
+    </div>
+
+    <div class="welcome-eyebrow lx-eyebrow lx-reveal" style="--i:0" data-i18n="menu.welcome_eyebrow">Dijital Menü</div>
+
+    <div class="welcome-logo-frame lx-reveal" style="--i:1" id="welcome-logo-frame">
+      <div class="hero-logo" id="logo-initial">B</div>
+    </div>
+
+    <h1 id="restaurant-name-welcome" class="lx-reveal" style="--i:2" data-i18n="common.loading">Yükleniyor...</h1>
+    <p class="lx-reveal" style="--i:3" data-i18n="menu.welcome_subtitle">Hoş Geldiniz</p>
+
+    <div class="welcome-divider lx-ornament lx-reveal" style="--i:4"><span class="lx-diamond"></span></div>
+
+    <button class="lx-btn lx-btn--brass lx-reveal" style="--i:5" id="go-to-menu-btn" data-i18n="menu.go_to_menu">Menüye Git</button>
+
+    <button type="button" class="welcome-lang-pill lx-reveal" style="--i:6" id="lang-pill-welcome" data-i18n-aria-label="common.lang_toggle_aria" aria-label="Dil değiştir">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 6 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-6-3.8-9s1.3-6.3 3.8-9z"/></svg>
+      <span id="lang-pill-label">Türkçe</span>
+    </button>
+
+    <div id="table-label-welcome" class="lx-reveal" style="--i:7"></div>
+  </div>
+
+  <!-- EKRAN 2: Kategoriler / Arama -->
+  <div class="screen hidden" id="screen-categories">
+    <div class="browse-topbar">
+      <button class="hero-toggle-btn" id="back-to-welcome-btn" data-i18n-aria-label="common.back" aria-label="Geri">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="browse-topbar-title" id="restaurant-name-browse"></div>
+      <div class="browse-toggle-row">
+        <button id="lang-toggle-browse" class="hero-toggle-btn" data-i18n-aria-label="common.lang_toggle_aria" aria-label="Dil değiştir">TR</button>
+        <button id="theme-toggle-browse" class="hero-toggle-btn" data-i18n-aria-label="common.theme_toggle_aria" aria-label="Temayı değiştir"></button>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <div class="lx-search" id="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="text" id="search-input" data-i18n-placeholder="menu.search_placeholder" placeholder="Menüde ara..." autocomplete="off">
+        <button type="button" class="lx-search-clear" id="search-clear" data-i18n-aria-label="menu.clear_search_aria" aria-label="Aramayı temizle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="search-results-wrap" class="hidden">
+      <div class="items-list" id="search-results-list" style="margin-top:18px"></div>
+    </div>
+
+    <div id="categories-browse">
+      <div id="popular-section" class="hidden">
+        <div class="section-title">
+          <div class="section-title-main">
+            <span class="lx-eyebrow">I</span>
+            <span class="lx-h" data-i18n="menu.popular">Popüler</span>
+          </div>
+        </div>
+        <div class="section-rule"></div>
+        <div class="items-list" id="popular-items"></div>
+      </div>
+
+      <div class="section-title">
+        <div class="section-title-main">
+          <span class="lx-eyebrow">II</span>
+          <span class="lx-h" data-i18n="menu.categories">Kategoriler</span>
+        </div>
+        <a href="#" class="section-title-link" id="see-all-link" data-i18n="menu.see_all">Tümünü Gör →</a>
+      </div>
+      <div class="section-rule"></div>
+      <div class="category-grid" id="category-grid"></div>
+      <div class="push-status hidden" id="push-status"><span data-i18n="push.on">🔔 Bildirimler açık</span><button type="button" id="push-off-btn" data-i18n="push.off">Kapat</button></div>
+    </div>
+  </div>
+
+  <!-- EKRAN 3: Kategori Detayı / Tüm Ürünler -->
+  <div class="screen hidden" id="screen-category">
+    <div class="category-banner is-empty" id="category-banner">
+      <img class="category-banner-img hidden" id="category-banner-img" data-fb="banner" alt="">
+      <button class="hero-toggle-btn category-banner-back" id="back-to-categories-btn" data-i18n-aria-label="common.back" aria-label="Geri">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="category-title-row">
+      <h2 id="category-title"></h2>
+      <div class="lx-ornament"><span class="lx-diamond"></span></div>
+    </div>
+    <div class="items-list" id="category-items"></div>
+  </div>
+
+</div>
+
+<button class="fab-ai hidden" id="ai-fab" data-i18n-aria-label="menu.ai_assistant_aria" data-i18n-title="menu.ai_assistant_aria" aria-label="AI Menü Asistanı" title="AI Menü Asistanı">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5 13.9 11.4 12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2z"/><path d="M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z" opacity=".65"/></svg>
+</button>
+
+<div class="push-card hidden" id="push-card" role="dialog" aria-live="polite" aria-labelledby="push-card-title">
+  <div class="push-card-title" id="push-card-title" data-i18n="push.card_title">Yeniden görüşelim mi? 👋</div>
+  <p class="push-card-body" id="push-card-body" data-i18n="push.card_body"></p>
+  <div class="push-card-actions">
+    <button type="button" class="lx-btn lx-btn--brass" id="push-yes-btn" data-i18n="push.yes">Evet, bildir</button>
+    <button type="button" class="lx-btn lx-btn--ghost" id="push-later-btn" data-i18n="push.later">Şimdi değil</button>
+  </div>
+</div>
+<button class="lx-btn lx-btn--brass hidden" id="cart-btn" type="button" style="position:fixed;inset-inline:16px;bottom:84px;z-index:40;justify-content:space-between" aria-live="polite">
+  <span id="cart-btn-label"></span><span id="cart-btn-total" class="lx-num"></span>
+</button>
+
+<div class="bottom-bar hidden" id="bottom-bar">
+  <button class="lx-btn lx-btn--ghost" id="call-waiter-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18M12 6.5V5m0 1.5a7 7 0 017 7H5a7 7 0 017-7z"/></svg>
+    <span data-i18n="menu.call_waiter">Garson Çağır</span>
+  </button>
+  <button class="lx-btn lx-btn--brass" id="request-bill-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18l2-1.4 2 1.4 2-1.4 2 1.4 2-1.4 2 1.4V3l-2 1.4L14 3l-2 1.4L10 3 8 4.4 6 3z"/><path d="M9.5 8.5h5M9.5 12h5"/></svg>
+    <span data-i18n="menu.request_bill">Hesap İste</span>
+  </button>
+</div>
+
+<!-- Ürün Detay Sheet -->
+<div class="sheet-overlay hidden" id="item-sheet-overlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="item-sheet-content"></div>
+</div>
+
+<!-- Sepet / Sipariş Takip Sheet -->
+<div class="sheet-overlay hidden" id="cart-sheet-overlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="cart-sheet-content"></div>
+</div>
+
+<!-- AI Asistan Sheet -->
+<div class="sheet-overlay hidden" id="ai-sheet-overlay" role="dialog" aria-modal="true">
+  <div class="sheet" style="display:flex;flex-direction:column;height:82vh">
+    <div class="sheet-handle"></div>
+    <div class="lx-sheet-head">
+      <h3 data-i18n="menu.ai_assistant_title">Ne yesem, ne içsem?</h3>
+      <button class="hero-toggle-btn" id="close-ai-btn" data-i18n-aria-label="common.close" aria-label="Kapat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="ai-messages" style="flex:1;overflow-y:auto;padding:18px 0"></div>
+    <div class="flex gap-2" id="ai-suggestions" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:12px"></div>
+    <form id="ai-form" style="display:flex;gap:8px">
+      <input type="text" id="ai-input" data-i18n-placeholder="menu.ai_assistant_placeholder" placeholder="Örn: Soğuk ve tatlı bir şey istiyorum">
+      <button class="lx-btn lx-btn--brass" id="ai-send-btn" type="submit" data-i18n-aria-label="menu.send_aria" aria-label="Gönder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="menu.page.js"></script>
+</body>
+</html>

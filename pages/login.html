@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giriş Yap · Servio</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="stylesheet" href="../src/styles/main.css?v=2">
+<script src="../env.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --mg-ink:       #0C1512;
+  --mg-ink-2:     #10201A;
+  --mg-ink-3:     #162B23;
+  --mg-line:      #1F3A30;
+  --mg-line-soft: #182D25;
+  --mg-bone:      #F2EDE3;
+  --mg-bone-2:    #C3CCC3;
+  --mg-bone-3:    #8B978E;
+  --mg-brass:     #D8B24C;
+  --mg-jade:      #4FA87A;
+  --mg-ember:     #E0813A;
+}
+
+/* ---------- Açık tema (aynı editoryal palet, ters çevrilmiş) ---------- */
+:root[data-theme="light"] {
+  --mg-ink:       #F5F1E7;
+  --mg-ink-2:     #FFFFFF;
+  --mg-ink-3:     #ECE5D3;
+  --mg-line:      #DCD3BB;
+  --mg-line-soft: #E7E0CB;
+  --mg-bone:      #16231C;
+  --mg-bone-2:    #3E4C41;
+  --mg-bone-3:    #71806F;
+  --mg-brass:     #A6821F;
+  --mg-jade:      #2C8659;
+  --mg-ember:     #BD5A17;
+}
+
+html, body { background: var(--mg-ink); transition: background .2s ease; }
+
+.mg-theme-toggle {
+  position: fixed; top: 20px; inset-inline-end: 20px; z-index: 20;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--mg-line);
+  background: transparent; color: var(--mg-bone); cursor: pointer; font-size: 16px;
+  transition: background .16s, border-color .16s;
+}
+.mg-theme-toggle:hover { background: rgba(242,237,227,.06); border-color: var(--mg-bone-3); }
+body {
+  margin: 0; min-height: 100vh; color: var(--mg-bone);
+  font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.mg-auth { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+.mg-auth h1, .mg-auth h2 {
+  font-family: "Fraunces", Georgia, serif; font-weight: 500;
+  letter-spacing: -.015em; line-height: 1.15; margin: 0; color: var(--mg-bone);
+}
+.mg-auth a { color: inherit; text-decoration: none; }
+.mg-auth :focus-visible { outline: 2px solid var(--mg-brass); outline-offset: 2px; border-radius: 8px; }
+.hidden { display: none !important; }
+
+/* ---------- Sol: marka tarafı ---------- */
+.mg-aside {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(760px 420px at 20% 0%, rgba(216,178,76,.12), transparent 62%),
+    linear-gradient(170deg, var(--mg-ink-2), var(--mg-ink));
+  border-right: 1px solid var(--mg-line-soft);
+  padding: 44px 56px; display: flex; flex-direction: column;
+}
+.mg-brand { display: inline-flex; align-items: center; gap: 11px; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.mg-aside-mid { margin: auto 0; max-width: 440px; }
+.mg-aside-mid h1 { font-size: clamp(30px, 3vw, 42px); margin-bottom: 16px; }
+.mg-aside-mid p { color: var(--mg-bone-2); font-size: 16px; line-height: 1.62; margin: 0 0 34px; }
+
+.mg-floor { background: rgba(12,21,18,.6); border: 1px solid var(--mg-line); border-radius: 18px; padding: 18px; }
+:root[data-theme="light"] .mg-floor { background: rgba(255,255,255,.6); }
+.mg-floor-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 13.5px; font-weight: 600; }
+.mg-live { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--mg-bone-3); }
+.mg-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--mg-jade); animation: mg-pulse 2.4s ease-in-out infinite; }
+@keyframes mg-pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+.mg-tables { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.mg-table { background: var(--mg-ink-3); border: 1px solid var(--mg-line-soft); border-radius: 10px; padding: 10px 8px; text-align: center; }
+.mg-table b { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.mg-table span { font-size: 10.5px; color: var(--mg-bone-3); }
+.mg-table.is-busy { border-color: rgba(216,178,76,.32); }
+.mg-table.is-busy span { color: var(--mg-brass); }
+.mg-table.is-ready { border-color: rgba(79,168,122,.45); background: rgba(79,168,122,.09); }
+.mg-table.is-ready span { color: var(--mg-jade); }
+.mg-table.is-call { border-color: rgba(224,129,58,.42); background: rgba(224,129,58,.07); }
+.mg-table.is-call span { color: var(--mg-ember); }
+:root[data-theme="light"] .mg-table.is-busy { border-color: rgba(166,130,31,.38); }
+:root[data-theme="light"] .mg-table.is-ready { border-color: rgba(44,134,89,.45); background: rgba(44,134,89,.09); }
+:root[data-theme="light"] .mg-table.is-call { border-color: rgba(189,90,23,.45); background: rgba(189,90,23,.08); }
+
+.mg-aside-foot { color: var(--mg-bone-3); font-size: 13px; }
+
+/* ---------- Sağ: form tarafı ---------- */
+.mg-main { display: flex; align-items: center; justify-content: center; padding: 44px 28px; }
+.mg-form-wrap { width: 100%; max-width: 380px; }
+.mg-mobile-brand { display: none; justify-content: center; margin-bottom: 30px; }
+
+.mg-switch { display: flex; gap: 4px; background: var(--mg-ink-2); border: 1px solid var(--mg-line-soft); border-radius: 11px; padding: 4px; margin-bottom: 34px; }
+.mg-switch button {
+  flex: 1; border: none; background: transparent; cursor: pointer;
+  font-family: inherit; font-size: 14px; font-weight: 600; color: var(--mg-bone-3);
+  padding: 9px; border-radius: 8px; transition: background .16s, color .16s;
+}
+.mg-switch button:hover { color: var(--mg-bone-2); }
+.mg-switch button.active { background: var(--mg-ink-3); color: var(--mg-bone); }
+
+.mg-form-head { margin-bottom: 26px; }
+.mg-form-head h2 { font-size: 27px; margin-bottom: 7px; }
+.mg-form-head p { color: var(--mg-bone-3); font-size: 14.5px; margin: 0; }
+
+.mg-field { margin-bottom: 16px; }
+.mg-field label { display: block; font-size: 13.5px; font-weight: 500; color: var(--mg-bone-2); margin-bottom: 7px; }
+.mg-field input {
+  width: 100%; box-sizing: border-box;
+  background: var(--mg-ink-2); border: 1px solid var(--mg-line);
+  border-radius: 10px; padding: 12px 14px;
+  font-family: inherit; font-size: 15px; color: var(--mg-bone);
+  transition: border-color .16s, background .16s;
+}
+.mg-field input::placeholder { color: #5C6961; }
+:root[data-theme="light"] .mg-field input::placeholder { color: #8A9186; }
+.mg-field input:focus { outline: none; border-color: var(--mg-brass); background: var(--mg-ink-3); }
+
+.mg-btn {
+  display: flex; width: 100%; align-items: center; justify-content: center;
+  font-family: inherit; font-size: 15px; font-weight: 600;
+  padding: 13px 20px; border-radius: 10px; border: 1px solid var(--mg-brass);
+  background: var(--mg-brass); color: #1A1405; cursor: pointer;
+  transition: background .16s, opacity .16s; margin-top: 8px;
+}
+.mg-btn:hover:not(:disabled) { background: #E7C465; }
+.mg-btn:disabled { opacity: .6; cursor: default; }
+
+.mg-under { text-align: center; margin-top: 18px; font-size: 13.5px; }
+.mg-under a { color: var(--mg-bone-3); transition: color .15s; }
+.mg-under a:hover { color: var(--mg-brass); }
+
+.mg-terms { color: var(--mg-bone-3); font-size: 12.5px; line-height: 1.55; margin: 16px 0 0; text-align: center; }
+
+@media (max-width: 900px) {
+  .mg-auth { grid-template-columns: 1fr; }
+  .mg-aside { display: none; }
+  .mg-mobile-brand { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) { .mg-auth * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<button type="button" id="theme-toggle-btn" class="mg-theme-toggle" data-i18n-aria-label="common.theme_toggle_aria" aria-label="Tema değiştir">🌙</button>
+<div class="mg-auth">
+
+  <!-- ---------- Marka tarafı ---------- -->
+  <aside class="mg-aside">
+    <a href="../index.html" class="mg-brand">
+      <img src="../images/logo.png" alt="Servio" width="26" height="26" style="display:block;object-fit:contain">
+      <span>Servio</span>
+    </a>
+
+    <div class="mg-aside-mid">
+      <h1 data-i18n="auth.aside_title">Salonunuz sizi bekliyor.</h1>
+      <p data-i18n="auth.aside_subtitle">Masalar, mutfak ve kasa; giriş yaptığınız anda son bıraktığınız yerden devam eder.</p>
+
+      <div class="mg-floor" aria-hidden="true">
+        <div class="mg-floor-bar"><span data-i18n="demo.floor_label">Salon</span><span class="mg-live"><i></i> <span data-i18n="demo.live_label">Canlı</span></span></div>
+        <div class="mg-tables">
+          <div class="mg-table is-busy"><b>1</b><span data-i18n="demo.status_busy">Dolu</span></div>
+          <div class="mg-table"><b>2</b><span data-i18n="demo.status_open">Boş</span></div>
+          <div class="mg-table is-call"><b>3</b><span data-i18n="demo.status_call">Garson</span></div>
+          <div class="mg-table is-ready"><b>4</b><span data-i18n="demo.status_ready">Hazır</span></div>
+          <div class="mg-table"><b>5</b><span data-i18n="demo.status_open">Boş</span></div>
+          <div class="mg-table is-busy"><b>6</b><span data-i18n="demo.status_busy">Dolu</span></div>
+          <div class="mg-table"><b>7</b><span data-i18n="demo.status_open">Boş</span></div>
+          <div class="mg-table is-busy"><b>8</b><span data-i18n="demo.status_busy">Dolu</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mg-aside-foot" data-i18n="auth.aside_foot">© 2026 Servio</div>
+  </aside>
+
+  <!-- ---------- Form tarafı ---------- -->
+  <main class="mg-main">
+    <div class="mg-form-wrap">
+      <a href="../index.html" class="mg-brand mg-mobile-brand">
+        <img src="../images/logo.png" alt="Servio" width="26" height="26" style="display:block;object-fit:contain">
+        <span>Servio</span>
+      </a>
+
+      <div class="mg-switch">
+        <button type="button" id="mode-login" class="active" data-i18n="common.login">Giriş Yap</button>
+        <button type="button" id="mode-signup" data-i18n="auth.create_account">Hesap Oluştur</button>
+      </div>
+
+      <!-- GİRİŞ FORMU -->
+      <div id="login-panel">
+        <div class="mg-form-head">
+          <h2 data-i18n="auth.welcome_back">Tekrar hoş geldiniz</h2>
+          <p data-i18n="auth.sign_in_subtitle">Devam etmek için giriş yapın.</p>
+        </div>
+        <form id="login-form">
+          <div class="mg-field">
+            <label for="email" data-i18n="auth.email_or_username">E-posta veya Kullanıcı Adı</label>
+            <input type="text" id="email" required autocomplete="username" data-i18n-placeholder="auth.email_placeholder" placeholder="ornek@restoran.com">
+          </div>
+          <div class="mg-field">
+            <label for="password" data-i18n="auth.password">Şifre</label>
+            <input type="password" id="password" required autocomplete="current-password" placeholder="••••••••">
+          </div>
+          <button class="mg-btn" type="submit" id="submit-btn" data-i18n="common.login">Giriş Yap</button>
+        </form>
+        <div class="mg-under">
+          <a href="#" id="forgot-link" data-i18n="auth.forgot_password">Şifremi unuttum</a>
+        </div>
+      </div>
+
+      <!-- KAYIT FORMU -->
+      <div id="signup-panel" class="hidden">
+        <div class="mg-form-head">
+          <h2 data-i18n="auth.signup_title">Ücretsiz hesap oluşturun</h2>
+          <p data-i18n="auth.signup_subtitle">14 gün boyunca bütün özellikler açık, kredi kartı istemiyoruz.</p>
+        </div>
+        <form id="signup-form">
+          <div class="mg-field">
+            <label for="signup-email" data-i18n="auth.email">E-posta</label>
+            <input type="email" id="signup-email" required autocomplete="username" data-i18n-placeholder="auth.email_placeholder" placeholder="ornek@restoran.com">
+          </div>
+          <div class="mg-field">
+            <label for="signup-password" data-i18n="auth.password">Şifre</label>
+            <input type="password" id="signup-password" required autocomplete="new-password" minlength="6" data-i18n-placeholder="auth.min_password_placeholder" placeholder="En az 6 karakter">
+          </div>
+          <button class="mg-btn" type="submit" id="signup-submit-btn" data-i18n="auth.create_account">Hesap Oluştur</button>
+        </form>
+        <p class="mg-terms" data-i18n="auth.terms_notice">Hesap oluşturarak kullanım koşullarını ve gizlilik politikasını kabul etmiş olursunuz.</p>
+      </div>
+
+      <!-- E-POSTA ONAY EKRANI -->
+      <div id="check-email-panel" class="hidden">
+        <div class="mg-form-head">
+          <h2 data-i18n="auth.check_email_title">E-postanızı kontrol edin</h2>
+          <p id="check-email-body"></p>
+        </div>
+        <button type="button" class="mg-btn" id="resend-email-btn" data-i18n="auth.resend_email">E-postayı tekrar gönder</button>
+        <div class="mg-under">
+          <a href="#" id="back-to-login-link" data-i18n="auth.back_to_login">Girişe dön</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</div>
+
+<script type="module" src="login.page.js"></script>
+</body>
+</html>
