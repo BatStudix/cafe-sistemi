@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Servio · Restoran ve Cafeler için Bulut POS Sistemi</title>
+<link rel="icon" type="image/png" href="images/logo.png">
+<link rel="stylesheet" href="src/styles/main.css">
+<script src="env.js"></script>
+
+<!-- Dil algılama: sayfa çizilmeden önce çalışır (flash yok) -->
+<script>
+(function () {
+  var SUPPORTED = ['tr', 'en', 'ar'];   // sitenin desteklediği diller
+  var FALLBACK  = 'en';                 // cihaz dili desteklenmiyorsa
+  var RTL       = ['ar'];
+  var STORAGE_KEY = 'lang';             // kullanıcı manuel seçerse burada tutulur (i18n modülünüzdeki anahtarla aynı olmalı)
+
+  function primary(tag) { return String(tag || '').toLowerCase().split(/[-_]/)[0]; }
+
+  function detect() {
+    var q = null, saved = null;
+    try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (q && SUPPORTED.indexOf(primary(q)) > -1) return primary(q);          // 1) ?lang=ar
+    try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (saved && SUPPORTED.indexOf(primary(saved)) > -1) return primary(saved); // 2) manuel seçim
+    var list = (navigator.languages && navigator.languages.length)
+      ? navigator.languages : [navigator.language || navigator.userLanguage];
+    for (var i = 0; i < list.length; i++) {                                   // 3) tarayıcı / cihaz dili
+      var l = primary(list[i]);
+      if (SUPPORTED.indexOf(l) > -1) return l;
+    }
+    return FALLBACK;                                                          // 4) varsayılan
+  }
+
+  var lang = detect();
+  window.SERVIO_LANG = lang;
+  var root = document.documentElement;
+  root.lang = lang;
+  root.dir  = RTL.indexOf(lang) > -1 ? 'rtl' : 'ltr';
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   Servio — Landing
+   Palet: koyu şişe yeşili zemin, kemik beyazı, pirinç aksan.
+   Durum renkleri ürünün kendi diliyle: hazır / çağrı / dolu.
+   ============================================================ */
+:root {
+  --mg-ink:        #0C1512;
+  --mg-ink-2:      #10201A;
+  --mg-ink-3:      #162B23;
+  --mg-line:       #1F3A30;
+  --mg-line-soft:  #182D25;
+  --mg-bone:       #F2EDE3;
+  --mg-bone-2:     #C3CCC3;
+  --mg-bone-3:     #8B978E;
+  --mg-brass:      #D8B24C;
+  --mg-brass-deep: #A8842B;
+  --mg-jade:       #4FA87A;
+  --mg-ember:      #E0813A;
+  --mg-r:          14px;
+  --mg-r-lg:       22px;
+  --mg-shell:      1180px;
+}
+
+/* ---------- Açık tema (aynı editoryal palet, ters çevrilmiş) ---------- */
+:root[data-theme="light"] {
+  --mg-ink:        #F5F1E7;
+  --mg-ink-2:      #FFFFFF;
+  --mg-ink-3:      #ECE5D3;
+  --mg-line:       #DCD3BB;
+  --mg-line-soft:  #E7E0CB;
+  --mg-bone:       #16231C;
+  --mg-bone-2:     #3E4C41;
+  --mg-bone-3:     #71806F;
+  --mg-brass:      #A6821F;
+  --mg-brass-deep: #7C5F16;
+  --mg-jade:       #2C8659;
+  --mg-ember:      #BD5A17;
+}
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(900px 460px at 78% -8%, rgba(166,130,31,.08), transparent 62%),
+    radial-gradient(700px 420px at 6% 4%, rgba(44,134,89,.06), transparent 60%);
+}
+
+html, body { background: var(--mg-ink); transition: background .2s ease; }
+
+/* ---------- Tema değiştirme butonu ---------- */
+.mg-theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--mg-line);
+  background: transparent; color: var(--mg-bone); cursor: pointer; font-size: 16px;
+  transition: background .16s, border-color .16s;
+}
+.mg-theme-toggle:hover { background: rgba(242,237,227,.06); border-color: var(--mg-bone-3); }
+body {
+  margin: 0;
+  color: var(--mg-bone);
+  font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body::before {
+  /* zeminde tek, sessiz ışık kaynağı */
+  content: "";
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(900px 460px at 78% -8%, rgba(216,178,76,.10), transparent 62%),
+    radial-gradient(700px 420px at 6% 4%, rgba(79,168,122,.07), transparent 60%);
+}
+.mg-page { position: relative; z-index: 1; }
+
+.mg-page h1, .mg-page h2, .mg-page h3 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 20, "WONK" 0;
+  color: var(--mg-bone);
+  letter-spacing: -.015em;
+  line-height: 1.12;
+  margin: 0;
+}
+.mg-page p { margin: 0; }
+.mg-page a { color: inherit; text-decoration: none; }
+.mg-page :focus-visible { outline: 2px solid var(--mg-brass); outline-offset: 3px; border-radius: 6px; }
+
+.mg-shell { max-width: var(--mg-shell); margin: 0 auto; padding-inline: 28px; }
+.mg-section { padding-block: 104px; }
+.mg-section--tight { padding-block: 72px; }
+
+/* ---------- Header ---------- */
+.mg-header {
+  position: sticky; top: 0; z-index: 60;
+  background: rgba(12,21,18,.82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--mg-line-soft);
+}
+:root[data-theme="light"] .mg-header { background: rgba(245,241,231,.86); }
+.mg-header-in { display: flex; align-items: center; gap: 32px; height: 68px; }
+.mg-brand { display: flex; align-items: center; gap: 11px; font-weight: 600; font-size: 18px; letter-spacing: -.02em; }
+.mg-brand svg { display: block; }
+.mg-nav { display: flex; gap: 28px; margin-inline-start: auto; }
+.mg-nav a { color: var(--mg-bone-2); font-size: 14.5px; font-weight: 500; transition: color .15s; }
+.mg-nav a:hover { color: var(--mg-bone); }
+.mg-header-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: 32px; }
+@media (max-width: 940px) {
+  .mg-nav { display: none; }
+  .mg-header-actions { margin-inline-start: auto; }
+}
+
+/* ---------- Butonlar ---------- */
+.mg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: inherit; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em;
+  padding: 11px 20px; border-radius: 10px; border: 1px solid transparent;
+  cursor: pointer; transition: background .16s, border-color .16s, color .16s, transform .16s;
+  white-space: nowrap;
+}
+.mg-btn-primary { background: var(--mg-brass); color: #1A1405; border-color: var(--mg-brass); }
+.mg-btn-primary:hover { background: #E7C465; border-color: #E7C465; }
+.mg-btn-primary:active { transform: translateY(1px); }
+.mg-btn-line { background: transparent; color: var(--mg-bone); border-color: var(--mg-line); }
+.mg-btn-line:hover { border-color: var(--mg-bone-3); background: rgba(242,237,227,.04); }
+.mg-btn-quiet { background: transparent; color: var(--mg-bone-2); }
+.mg-btn-quiet:hover { color: var(--mg-bone); }
+.mg-btn-lg { padding: 14px 26px; font-size: 15.5px; border-radius: 12px; }
+.mg-btn-block { display: flex; width: 100%; }
+
+/* ---------- Hero ---------- */
+.mg-hero { padding-block: 92px 96px; }
+.mg-hero-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  gap: 72px; align-items: center;
+}
+.mg-hero-note {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 13px; font-weight: 500; color: var(--mg-bone-2);
+  border: 1px solid var(--mg-line); border-radius: 999px; padding: 6px 14px 6px 10px;
+  margin-bottom: 26px;
+}
+.mg-hero-note i {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--mg-jade);
+  box-shadow: 0 0 0 3px rgba(79,168,122,.18);
+}
+.mg-hero h1 { font-size: clamp(40px, 5.2vw, 66px); margin-bottom: 22px; }
+.mg-hero-sub { color: var(--mg-bone-2); font-size: 17.5px; line-height: 1.62; max-width: 46ch; margin-bottom: 32px; }
+.mg-hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.mg-hero-meta { margin-top: 26px; color: var(--mg-bone-3); font-size: 13.5px; }
+
+.mg-sectors { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 46px; padding-top: 26px; border-top: 1px solid var(--mg-line-soft); }
+.mg-sectors span { color: var(--mg-bone-3); font-size: 14px; font-weight: 500; }
+
+/* ---------- Hero: canlı salon paneli ---------- */
+.mg-hero-visual { position: relative; }
+.mg-toast {
+  position: absolute; top: -16px; left: 26px; z-index: 3;
+  display: flex; align-items: center; gap: 11px;
+  background: var(--mg-ink-3); border: 1px solid var(--mg-line-soft);
+  border-radius: 13px; padding: 10px 18px 10px 13px;
+  box-shadow: 0 26px 50px -24px rgba(0,0,0,.8);
+  animation: mg-in .5s cubic-bezier(.2,.7,.3,1) both; animation-delay: .15s;
+}
+.mg-toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mg-jade); flex: none; box-shadow: 0 0 0 3px rgba(79,168,122,.18); }
+.mg-toast b { display: block; font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+.mg-toast span { color: var(--mg-bone-3); font-size: 11.5px; }
+@media (max-width: 620px) { .mg-toast { display: none; } }
+
+.mg-floor-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.mg-floor-stat { background: var(--mg-ink-3); border: 1px solid var(--mg-line-soft); border-radius: 11px; padding: 12px 13px; }
+.mg-floor-stat b { display: block; font-family: "Fraunces", Georgia, serif; font-size: 18px; font-weight: 500; letter-spacing: -.01em; margin-bottom: 2px; }
+.mg-floor-stat span { font-size: 11px; color: var(--mg-bone-3); }
+
+.mg-floor {
+  background: linear-gradient(168deg, var(--mg-ink-2), #0D1A15);
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-r-lg);
+  padding: 22px;
+  box-shadow: 0 40px 90px -50px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] .mg-floor {
+  background: linear-gradient(168deg, var(--mg-ink-2), #EEE6D2);
+  box-shadow: 0 30px 60px -40px rgba(22,35,28,.25);
+}
+.mg-floor-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.mg-floor-bar b { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.mg-live { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--mg-bone-3); }
+.mg-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--mg-jade); animation: mg-pulse 2.4s ease-in-out infinite; }
+@keyframes mg-pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+
+.mg-tables { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+.mg-table {
+  background: var(--mg-ink-3); border: 1px solid var(--mg-line-soft);
+  border-radius: 11px; padding: 12px 10px; text-align: center;
+  transition: border-color .4s, background .4s;
+}
+.mg-table b { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.mg-table span { font-size: 11px; color: var(--mg-bone-3); letter-spacing: .01em; }
+.mg-table.is-open { background: rgba(22,43,35,.35); }
+.mg-table.is-open span { color: var(--mg-bone-3); }
+.mg-table.is-busy { border-color: rgba(216,178,76,.35); }
+.mg-table.is-busy span { color: var(--mg-brass); }
+.mg-table.is-call { border-color: rgba(224,129,58,.45); background: rgba(224,129,58,.08); }
+.mg-table.is-call span { color: var(--mg-ember); }
+.mg-table.is-ready { border-color: rgba(79,168,122,.5); background: rgba(79,168,122,.10); }
+.mg-table.is-ready span { color: var(--mg-jade); }
+:root[data-theme="light"] .mg-table.is-open { background: rgba(255,255,255,.55); }
+:root[data-theme="light"] .mg-table.is-busy { border-color: rgba(166,130,31,.4); }
+:root[data-theme="light"] .mg-table.is-call { border-color: rgba(189,90,23,.5); background: rgba(189,90,23,.08); }
+:root[data-theme="light"] .mg-table.is-ready { border-color: rgba(44,134,89,.5); background: rgba(44,134,89,.10); }
+
+.mg-ticket {
+  background: var(--mg-ink); border: 1px solid var(--mg-line-soft);
+  border-radius: 13px; padding: 16px 16px 14px;
+}
+.mg-ticket-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px dashed var(--mg-line); }
+.mg-ticket-head b { font-size: 14px; font-weight: 600; }
+.mg-ticket-head span { font-size: 12px; color: var(--mg-bone-3); }
+.mg-ticket-line { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 9px 0; color: var(--mg-bone-2); }
+.mg-ticket-line em { font-style: normal; color: var(--mg-bone); font-variant-numeric: tabular-nums; }
+.mg-ticket-line:not(:last-of-type) { border-bottom: 1px solid rgba(31,58,48,.5); }
+:root[data-theme="light"] .mg-ticket-line:not(:last-of-type) { border-bottom-color: rgba(22,35,28,.14); }
+.mg-ticket-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--mg-line);
+}
+.mg-ticket-total { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mg-stat {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+  background: rgba(216,178,76,.12); color: var(--mg-brass);
+  transition: background .45s, color .45s;
+}
+.mg-stat i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.mg-stat.is-ready { background: rgba(79,168,122,.14); color: var(--mg-jade); }
+
+/* tek, planlı açılış hareketi */
+.mg-ticket-line, .mg-table { animation: mg-in .5s cubic-bezier(.2,.7,.3,1) both; }
+.mg-table:nth-child(n)      { animation-delay: calc(var(--i, 0) * 45ms); }
+.mg-ticket-line:nth-of-type(1) { animation-delay: .42s; }
+.mg-ticket-line:nth-of-type(2) { animation-delay: .54s; }
+.mg-ticket-line:nth-of-type(3) { animation-delay: .66s; }
+@keyframes mg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 980px) {
+  .mg-hero-grid { grid-template-columns: 1fr; gap: 48px; }
+  .mg-hero-sub { max-width: none; }
+}
+
+/* ---------- Bölüm başlığı ---------- */
+.mg-head { max-width: 640px; margin-bottom: 52px; }
+.mg-head h2 { font-size: clamp(30px, 3.6vw, 42px); margin-bottom: 14px; }
+.mg-head p { color: var(--mg-bone-2); font-size: 16.5px; line-height: 1.6; max-width: 54ch; }
+
+/* ---------- Akış rozetleri (mini) ---------- */
+.mg-flowchips { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -18px 0 40px; }
+.mg-flowchips span { font-size: 12.5px; font-weight: 600; padding: 7px 15px; border-radius: 999px; background: rgba(216,178,76,.12); color: var(--mg-brass); }
+.mg-flowchips i { color: var(--mg-bone-3); font-style: normal; font-size: 13px; }
+
+/* ---------- İstasyonlar ---------- */
+.mg-stations { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--mg-line-soft); border: 1px solid var(--mg-line-soft); border-radius: var(--mg-r-lg); overflow: hidden; }
+.mg-station { background: var(--mg-ink-2); padding: 30px 26px 34px; }
+.mg-station-who { font-size: 12.5px; color: var(--mg-brass-deep); font-weight: 600; margin-bottom: 14px; }
+.mg-station h3 { font-size: 21px; margin-bottom: 10px; }
+.mg-station p { color: var(--mg-bone-2); font-size: 14.5px; line-height: 1.6; }
+@media (max-width: 900px) { .mg-stations { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 540px) { .mg-stations { grid-template-columns: 1fr; } }
+
+/* ---------- Yardımcı özellikler ---------- */
+.mg-extras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px 40px; margin-top: 44px; }
+.mg-extra { border-top: 1px solid var(--mg-line); padding-top: 16px; }
+.mg-extra b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.mg-extra span { color: var(--mg-bone-3); font-size: 14px; line-height: 1.55; display: block; }
+@media (max-width: 900px) { .mg-extras { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .mg-extras { grid-template-columns: 1fr; } }
+
+/* ---------- Akış (gerçek bir sıra olduğu için numaralı) ---------- */
+.mg-flow-wrap { background: var(--mg-ink-2); border: 1px solid var(--mg-line-soft); border-radius: var(--mg-r-lg); padding: 56px 44px; }
+.mg-flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; position: relative; }
+.mg-step { position: relative; padding-top: 30px; }
+.mg-step::before {
+  content: ""; position: absolute; top: 11px; left: 0; right: -34px; height: 1px;
+  background: linear-gradient(90deg, var(--mg-line), transparent);
+}
+.mg-step:last-child::before { right: 0; }
+.mg-step-n {
+  position: absolute; top: 0; left: 0;
+  width: 23px; height: 23px; border-radius: 50%;
+  background: var(--mg-ink-2); border: 1px solid var(--mg-brass-deep); color: var(--mg-brass);
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.mg-step h3 { font-size: 20px; margin-bottom: 9px; }
+.mg-step p { color: var(--mg-bone-2); font-size: 14.5px; line-height: 1.6; }
+@media (max-width: 820px) {
+  .mg-flow { grid-template-columns: 1fr; gap: 30px; }
+  .mg-flow-wrap { padding: 40px 26px; }
+  .mg-step::before { right: 0; }
+}
+
+/* ---------- AI bölümü ---------- */
+.mg-ai-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.92fr); gap: 68px; align-items: center; }
+.mg-ai-list { margin-top: 26px; display: flex; flex-direction: column; gap: 14px; }
+.mg-ai-list div { display: flex; gap: 11px; color: var(--mg-bone-2); font-size: 15.5px; line-height: 1.55; }
+.mg-ai-list b { color: var(--mg-jade); flex: none; }
+
+.mg-chat { background: var(--mg-ink-2); border: 1px solid var(--mg-line); border-radius: var(--mg-r-lg); padding: 22px; box-shadow: 0 40px 90px -50px rgba(0,0,0,.9); }
+.mg-bubble-user {
+  background: var(--mg-ink-3); border: 1px solid var(--mg-line-soft);
+  border-radius: 14px 14px 14px 4px; padding: 13px 16px; font-size: 15px; color: var(--mg-bone);
+  max-width: 82%; margin-bottom: 18px;
+}
+.mg-bubble-ai { font-size: 14.5px; color: var(--mg-bone-2); margin-bottom: 14px; }
+.mg-suggest { display: flex; flex-direction: column; gap: 10px; }
+.mg-item {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--mg-ink); border: 1px solid var(--mg-line-soft); border-radius: 13px; padding: 13px 14px;
+}
+.mg-item-emoji { width: 40px; height: 40px; border-radius: 10px; background: var(--mg-ink-3); display: grid; place-items: center; font-size: 19px; flex: none; }
+.mg-item-body { min-width: 0; flex: 1; }
+.mg-item-body b { display: block; font-size: 14.5px; font-weight: 600; }
+.mg-item-body span { font-size: 12.5px; color: var(--mg-bone-3); }
+.mg-item-price { font-size: 14px; font-weight: 600; color: var(--mg-brass); font-variant-numeric: tabular-nums; flex: none; }
+@media (max-width: 940px) { .mg-ai-grid { grid-template-columns: 1fr; gap: 44px; } }
+
+/* ---------- Fiyatlandırma ---------- */
+.mg-plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; align-items: center; max-width: 720px; margin-inline: auto; }
+.mg-plan {
+  position: relative;
+  background: var(--mg-ink-2); border: 1px solid var(--mg-line-soft); border-radius: 24px;
+  padding: 32px 28px; display: flex; flex-direction: column;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.mg-plan:hover { transform: translateY(-3px); border-color: var(--mg-bone-3); }
+.mg-plan--best {
+  border-color: transparent;
+  background: linear-gradient(175deg, rgba(216,178,76,.16), var(--mg-ink-2) 48%);
+  box-shadow: 0 40px 80px -34px rgba(0,0,0,.7), inset 0 0 0 1.5px var(--mg-brass-deep);
+  padding-block: 44px 32px;
+  transform: scale(1.05);
+  z-index: 2;
+}
+.mg-plan--best:hover { transform: scale(1.05) translateY(-3px); }
+@media (max-width: 880px) { .mg-plan--best, .mg-plan--best:hover { transform: none; } }
+.mg-plan-badge {
+  position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .01em; color: #1A1405;
+  background: var(--mg-brass); padding: 7px 18px; border-radius: 999px;
+  box-shadow: 0 10px 24px -10px rgba(216,178,76,.65); white-space: nowrap;
+}
+.mg-plan-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.mg-plan-name { font-size: 15px; font-weight: 600; }
+.mg-plan-tag { font-size: 11.5px; font-weight: 600; color: var(--mg-brass); background: rgba(216,178,76,.12); padding: 4px 10px; border-radius: 999px; }
+.mg-plan-price { font-family: "Fraunces", Georgia, serif; font-size: 42px; font-weight: 500; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 6px; margin: 10px 0 4px; }
+.mg-plan-price small { font-family: "Inter Tight", sans-serif; font-size: 14px; font-weight: 500; color: var(--mg-bone-3); }
+.mg-plan-note { color: var(--mg-bone-3); font-size: 13.5px; margin-bottom: 24px; }
+.mg-plan-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+.mg-plan-list div { display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: var(--mg-bone-2); line-height: 1.5; }
+.mg-plan-list i {
+  width: 19px; height: 19px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(79,168,122,.16); color: var(--mg-jade); font-size: 11px; font-style: normal;
+}
+.mg-plan--best .mg-plan-list i { background: rgba(216,178,76,.2); color: var(--mg-brass); }
+.mg-plan .mg-btn { margin-top: auto; }
+@media (max-width: 880px) { .mg-plans { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; gap: 34px 0; } }
+
+/* ---------- SSS ---------- */
+.mg-faq-grid { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 60px; align-items: start; }
+.mg-faq-list { border-top: 1px solid var(--mg-line-soft); }
+.mg-faq { border-bottom: 1px solid var(--mg-line-soft); }
+.mg-faq summary {
+  cursor: pointer; list-style: none; padding: 20px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  font-size: 16px; font-weight: 600; color: var(--mg-bone);
+}
+.mg-faq summary::-webkit-details-marker { display: none; }
+.mg-faq summary::after { content: "+"; color: var(--mg-brass); font-size: 20px; font-weight: 400; line-height: 1; flex: none; }
+.mg-faq[open] summary::after { content: "–"; }
+.mg-faq p { color: var(--mg-bone-2); font-size: 15px; line-height: 1.65; padding-bottom: 20px; max-width: 62ch; }
+@media (max-width: 860px) { .mg-faq-grid { grid-template-columns: 1fr; gap: 32px; } }
+
+/* ---------- Kapanış ---------- */
+.mg-close {
+  border: 1px solid var(--mg-line); border-radius: var(--mg-r-lg);
+  background: linear-gradient(150deg, rgba(216,178,76,.10), rgba(12,21,18,0) 55%), var(--mg-ink-2);
+  padding: 66px 40px; text-align: center;
+}
+.mg-close h2 { font-size: clamp(28px, 3.4vw, 40px); margin-bottom: 14px; }
+.mg-close p { color: var(--mg-bone-2); font-size: 16.5px; margin-bottom: 30px; }
+
+/* ---------- Footer ---------- */
+.mg-footer { border-top: 1px solid var(--mg-line-soft); padding-block: 54px 30px; }
+.mg-footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 36px; }
+.mg-footer-grid h4 { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--mg-bone); margin: 0 0 14px; }
+.mg-footer-grid a { display: block; color: var(--mg-bone-3); font-size: 14px; margin-bottom: 10px; transition: color .15s; }
+.mg-footer-grid a:hover { color: var(--mg-bone); }
+.mg-footer-tag { color: var(--mg-bone-3); font-size: 14px; line-height: 1.6; max-width: 30ch; margin-top: 14px; }
+.mg-footer-bottom { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--mg-line-soft); color: var(--mg-bone-3); font-size: 13px; }
+@media (max-width: 760px) { .mg-footer-grid { grid-template-columns: 1fr 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-page *, .mg-page *::before { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="mg-page">
+
+<header class="mg-header">
+  <div class="mg-shell mg-header-in">
+    <a href="#" class="mg-brand">
+      <img src="images/logo.png" alt="Servio" width="26" height="26" style="display:block;object-fit:contain">
+      <span>Servio</span>
+    </a>
+    <nav class="mg-nav">
+      <a href="#isletmeler" data-i18n="landing.nav.business">İşletmenize Uygun</a>
+      <a href="#ozellikler" data-i18n="landing.nav.features">Özellikler</a>
+      <a href="#fiyatlandirma" data-i18n="landing.nav.pricing">Fiyatlandırma</a>
+      <a href="#sss" data-i18n="landing.nav.faq">Sık Sorulan Sorular</a>
+    </nav>
+    <div class="mg-header-actions">
+      <button type="button" id="theme-toggle-btn" class="mg-theme-toggle" data-i18n-aria-label="common.theme_toggle_aria" aria-label="Tema değiştir">🌙</button>
+      <a href="pages/login.html" class="mg-btn mg-btn-quiet" data-i18n="landing.header.login">Giriş Yap</a>
+      <a href="pages/login.html" class="mg-btn mg-btn-primary" data-i18n="landing.header.cta">Ücretsiz Dene</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="mg-shell mg-hero">
+  <div class="mg-hero-grid">
+    <div>
+      <div class="mg-hero-note"><i></i><span data-i18n="landing.hero.eyebrow">14 gün ücretsiz · Kurulum gerektirmez</span></div>
+      <h1><span data-i18n="landing.hero.title_line1">Salonunuz, mutfağınız ve kasanız</span> <span data-i18n="landing.hero.title_line2">aynı ekranda buluşsun.</span></h1>
+      <p class="mg-hero-sub" data-i18n="landing.hero.subtitle">Servio; QR menüden gelen siparişi mutfağa, mutfaktan garsona, garsondan kasaya saniyeler içinde taşır. Hesabınızı açın, aynı gün sipariş almaya başlayın.</p>
+      <div class="mg-hero-actions">
+        <a href="pages/login.html" class="mg-btn mg-btn-primary mg-btn-lg" data-i18n="landing.hero.cta_primary">15 gün ücretsiz dene</a>
+        <a href="#ozellikler" class="mg-btn mg-btn-line mg-btn-lg" data-i18n="landing.hero.cta_secondary">Nasıl çalıştığını gör</a>
+      </div>
+      <p class="mg-hero-meta" data-i18n="landing.hero.meta">Kredi kartı istemiyoruz. Kurulum, cihaz veya teknik ekip gerekmiyor.</p>
+
+      <div class="mg-sectors" id="isletmeler">
+        <span data-i18n="landing.chips.restaurant">Restoran</span>
+        <span data-i18n="landing.chips.cafe">Cafe</span>
+        <span data-i18n="landing.chips.multi_branch">Şubeli işletme</span>
+        <span data-i18n="landing.chips.fast_food">Fast food</span>
+        <span data-i18n="landing.chips.hotel">Otel restoranı</span>
+      </div>
+    </div>
+
+    <!-- canlı salon + adisyon -->
+    <div class="mg-hero-visual">
+      <div class="mg-toast" aria-hidden="true">
+        <span class="mg-toast-dot"></span>
+        <div><b data-i18n="demo.toast_title">Yeni sipariş</b><span data-i18n="demo.toast_subtitle">Masa 3 · Adana Kebap ×2</span></div>
+      </div>
+      <div class="mg-floor" aria-hidden="true">
+      <div class="mg-floor-bar">
+        <b data-i18n="demo.floor_label">Salon</b>
+        <span class="mg-live"><i></i> <span data-i18n="demo.live_label">Canlı</span></span>
+      </div>
+      <div class="mg-floor-stats">
+        <div class="mg-floor-stat"><b>₺12.450</b><span data-i18n="demo.daily_revenue">Günlük ciro</span></div>
+        <div class="mg-floor-stat"><b>5 / 8</b><span data-i18n="demo.active_tables">Aktif masa</span></div>
+        <div class="mg-floor-stat"><b>7</b><span data-i18n="demo.pending_orders">Bekleyen sipariş</span></div>
+      </div>
+      <div class="mg-tables">
+        <div class="mg-table is-busy"  style="--i:0"><b>1</b><span data-i18n="demo.status_busy">Dolu</span></div>
+        <div class="mg-table is-open"  style="--i:1"><b>2</b><span data-i18n="demo.status_open">Boş</span></div>
+        <div class="mg-table is-call"  style="--i:2"><b>3</b><span data-i18n="demo.status_call">Garson</span></div>
+        <div class="mg-table is-busy" id="mg-t4" style="--i:3"><b>4</b><span data-i18n="demo.status_preparing">Hazırlanıyor</span></div>
+        <div class="mg-table is-open"  style="--i:4"><b>5</b><span data-i18n="demo.status_open">Boş</span></div>
+        <div class="mg-table is-busy"  style="--i:5"><b>6</b><span data-i18n="demo.status_busy">Dolu</span></div>
+        <div class="mg-table is-open"  style="--i:6"><b>7</b><span data-i18n="demo.status_open">Boş</span></div>
+        <div class="mg-table is-busy"  style="--i:7"><b>8</b><span data-i18n="demo.status_busy">Dolu</span></div>
+      </div>
+      <div class="mg-ticket">
+        <div class="mg-ticket-head"><b data-i18n="demo.ticket_title">Adisyon · Masa 4</b><span>19:42</span></div>
+        <div class="mg-ticket-line"><span data-i18n="demo.ticket_item_1">2 × Mercimek çorbası</span><em>180</em></div>
+        <div class="mg-ticket-line"><span data-i18n="demo.ticket_item_2">1 × Izgara köfte</span><em>240</em></div>
+        <div class="mg-ticket-line"><span data-i18n="demo.ticket_item_3">2 × Ayran</span><em>60</em></div>
+        <div class="mg-ticket-foot">
+          <span class="mg-ticket-total">480,00 ₺</span>
+          <span class="mg-stat" id="mg-status"><i></i><span id="mg-status-text" data-i18n="demo.status_kitchen">Mutfakta</span></span>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ İSTASYONLAR ============ -->
+<section class="mg-shell mg-section" id="ozellikler">
+  <div class="mg-head">
+    <h2 data-i18n="landing.features.title">Ekipteki herkes için ayrı bir ekran, tek bir sistem</h2>
+    <p data-i18n="landing.features.subtitle">Herkes yalnızca kendi işini görür. Bir yerde değişen bir şey, aynı anda diğer ekranlara düşer.</p>
+  </div>
+
+  <div class="mg-flowchips" aria-hidden="true">
+    <span>QR</span><i>→</i><span data-i18n="demo.flow_menu">Menü</span><i>→</i><span data-i18n="demo.flow_order">Sipariş</span><i>→</i><span data-i18n="demo.flow_kitchen">Mutfak</span><i>→</i><span data-i18n="demo.flow_waiter">Garson</span>
+  </div>
+
+  <div class="mg-stations">
+    <div class="mg-station">
+      <div class="mg-station-who" data-i18n="landing.features.0.who">Müşteri</div>
+      <h3 data-i18n="landing.features.0.title">QR menü</h3>
+      <p data-i18n="landing.features.0.desc">Masadaki karekodu okutur, menüyü görür, siparişini kendi verir ve garsonu tek dokunuşla çağırır.</p>
+    </div>
+    <div class="mg-station">
+      <div class="mg-station-who" data-i18n="landing.features.1.who">Garson</div>
+      <h3 data-i18n="landing.features.1.title">Salon ekranı</h3>
+      <p data-i18n="landing.features.1.desc">Hangi masa boş, hangisi ödeme bekliyor, hangisi çağırdı — hepsi tek bakışta. Sipariş eklemek iki dokunuş.</p>
+    </div>
+    <div class="mg-station">
+      <div class="mg-station-who" data-i18n="landing.features.2.who">Mutfak</div>
+      <h3 data-i18n="landing.features.2.title">Mutfak ekranı</h3>
+      <p data-i18n="landing.features.2.desc">Siparişler geliş sırasına göre düşer, sesli uyarır. Hazır olan ürün işaretlenir, garson anında bilir.</p>
+    </div>
+    <div class="mg-station">
+      <div class="mg-station-who" data-i18n="landing.features.3.who">Kasa</div>
+      <h3 data-i18n="landing.features.3.title">Kasa / POS</h3>
+      <p data-i18n="landing.features.3.desc">Hesap kendiliğinden oluşur. Nakit, kart veya karma ödeme alınır, masa saniyesinde yeniden açılır.</p>
+    </div>
+  </div>
+
+  <div class="mg-extras">
+    <div class="mg-extra">
+      <b data-i18n="landing.features.4.title">Envanter</b>
+      <span data-i18n="landing.features.4.desc">Reçeteye göre stok otomatik düşer, biten ürün menüden kalkar.</span>
+    </div>
+    <div class="mg-extra">
+      <b data-i18n="landing.features.5.title">Personel yetkileri</b>
+      <span data-i18n="landing.features.5.desc">Yönetici, garson, kasiyer ve mutfak; herkes yalnızca kendi ekranını görür.</span>
+    </div>
+    <div class="mg-extra">
+      <b data-i18n="landing.features.6.title">Günlük rapor</b>
+      <span data-i18n="landing.features.6.desc">Ciro, en çok satan ürünler ve ödeme dağılımı tek ekranda.</span>
+    </div>
+    <div class="mg-extra">
+      <b data-i18n="landing.features.7.title">Çoklu şube</b>
+      <span data-i18n="landing.features.7.desc">Her şube kendi verisiyle çalışır, hepsini tek hesaptan izlersiniz.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AKIŞ ============ -->
+<section class="mg-shell mg-section mg-section--tight">
+  <div class="mg-flow-wrap">
+    <div class="mg-head" style="margin-bottom:44px">
+      <h2 data-i18n="landing.how.title">Siparişten ödemeye, kopmayan tek bir akış</h2>
+    </div>
+    <div class="mg-flow">
+      <div class="mg-step">
+        <div class="mg-step-n">1</div>
+        <h3 data-i18n="landing.how.0.title">Sipariş açılır</h3>
+        <p data-i18n="landing.how.0.desc">Müşteri QR menüden veya garson kendi ekranından ürünleri seçer; adisyon anında oluşur.</p>
+      </div>
+      <div class="mg-step">
+        <div class="mg-step-n">2</div>
+        <h3 data-i18n="landing.how.1.title">Mutfak hazırlar</h3>
+        <p data-i18n="landing.how.1.desc">Sipariş mutfak ekranına düşer. Hazır işaretlendiği anda garsonun ekranında görünür.</p>
+      </div>
+      <div class="mg-step">
+        <div class="mg-step-n">3</div>
+        <h3 data-i18n="landing.how.2.title">Kasa hesabı kapatır</h3>
+        <p data-i18n="landing.how.2.desc">Hesap kendiliğinden hazırdır. Ödeme alınır, masa yeni müşteri için açılır.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI ============ -->
+<section class="mg-shell mg-section">
+  <div class="mg-ai-grid">
+    <div>
+      <div class="mg-head" style="margin-bottom:0">
+        <h2 data-i18n="landing.ai.title">Menüyü bilen bir garson, her masada</h2>
+        <p data-i18n="landing.ai.subtitle">Müşteri ne istediğini kendi cümleleriyle yazar; Servio sizin gerçek menünüzden uygun ürünleri önerir ve doğrudan sepete ekler.</p>
+      </div>
+      <div class="mg-ai-list">
+        <div><b>—</b><span data-i18n="landing.ai.0">Yalnızca menünüzde var olan ve stokta bulunan ürünleri önerir.</span></div>
+        <div><b>—</b><span data-i18n="landing.ai.1">Alerjen ve içerik sorularını menü bilgilerinize göre yanıtlar.</span></div>
+        <div><b>—</b><span data-i18n="landing.ai.2">Müşterinin dilini tanır: Türkçe, İngilizce veya Arapça yanıt verir.</span></div>
+        <div><b>—</b><span data-i18n="landing.ai.3">Sipariş ortalamasını yükseltmek için uygun yan ürünü önerir.</span></div>
+      </div>
+    </div>
+
+    <div class="mg-chat" aria-hidden="true">
+      <div class="mg-bubble-user" data-i18n="landing.ai.demo.user_msg">Canım serinletici, çok tatlı olmayan bir şey istiyor.</div>
+      <div class="mg-bubble-ai" data-i18n="landing.ai.demo.ai_msg">Bugün menüde tam size göre iki seçenek var:</div>
+      <div class="mg-suggest">
+        <div class="mg-item">
+          <div class="mg-item-emoji">🍋</div>
+          <div class="mg-item-body"><b data-i18n="landing.ai.demo.item1_name">Ev yapımı limonata</b><span data-i18n="landing.ai.demo.item1_desc">Nane, az şeker · Soğuk</span></div>
+          <div class="mg-item-price">85 ₺</div>
+        </div>
+        <div class="mg-item">
+          <div class="mg-item-emoji">🥒</div>
+          <div class="mg-item-body"><b data-i18n="landing.ai.demo.item2_name">Salatalıklı ayran</b><span data-i18n="landing.ai.demo.item2_desc">Ekşi, ferahlatıcı · Soğuk</span></div>
+          <div class="mg-item-price">60 ₺</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FİYAT ============ -->
+<section class="mg-shell mg-section" id="fiyatlandirma">
+  <div class="mg-head">
+    <h2 data-i18n="landing.pricing.title">İşletmenizin boyuna göre ödeyin</h2>
+    <p data-i18n="landing.pricing.subtitle">Her plan 14 gün ücretsiz denemeyle başlar. İstediğiniz zaman yükseltir, istediğiniz zaman bırakırsınız.</p>
+  </div>
+
+  <div class="mg-plans">
+    <div class="mg-plan">
+      <div class="mg-plan-top"><span class="mg-plan-name" data-i18n="landing.pricing.starter.name">Starter</span></div>
+      <div class="mg-plan-price"><span id="price-starter">$9</span><small data-i18n="landing.pricing.per_month">/ay</small></div>
+      <p class="mg-plan-note" data-i18n="landing.pricing.starter.note">Tek salonlu kafeler ve küçük restoranlar için.</p>
+      <div class="mg-plan-list">
+        <div><i>✓</i><span data-i18n="landing.pricing.starter.bullets.0">1 şube</span></div>
+        <div><i>✓</i><span data-i18n="landing.pricing.starter.bullets.1">15 masaya kadar</span></div>
+        <div><i>✓</i><span data-i18n="landing.pricing.starter.bullets.2">5 personele kadar</span></div>
+        <div><i>✓</i><span data-i18n="landing.pricing.starter.bullets.3">Temel analitik</span></div>
+      </div>
+      <a href="pages/login.html" class="mg-btn mg-btn-line mg-btn-block" data-i18n="landing.pricing.starter.cta">Ücretsiz başla</a>
+    </div>
+
+    <div class="mg-plan mg-plan--best">
+      <span class="mg-plan-badge" data-i18n="landing.pricing.popular">En çok tercih edilen</span>
+      <div class="mg-plan-top">
+        <span class="mg-plan-name" data-i18n="landing.pricing.pro.name">Pro</span>
+      </div>
+      <div class="mg-plan-price"><span id="price-pro">$19</span><small data-i18n="landing.pricing.per_month">/ay</small></div>
+      <p class="mg-plan-note" data-i18n="landing.pricing.pro.note">Yoğun servis yapan restoranlar için.</p>
+      <div class="mg-plan-list">
+        <div><i>✓</i><span data-i18n="landing.pricing.pro.bullets.0">5 şubeye kadar</span></div>
+        <div><i>✓</i><span data-i18n="landing.pricing.pro.bullets.1">50 masaya kadar</span></div>
+        <div><i>✓</i><span data-i18n="landing.pricing.pro.bullets.2">AI menü + yönetici asistanı</span></div>
+        <div><i>✓</i><span data-i18n="landing.pricing.pro.bullets.3">Gelişmiş analitik</span></div>
+      </div>
+      <a href="pages/login.html" class="mg-btn mg-btn-primary mg-btn-block" data-i18n="landing.pricing.pro.cta">Ücretsiz başla</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SSS ============ -->
+<section class="mg-shell mg-section" id="sss">
+  <div class="mg-faq-grid">
+    <div class="mg-head" style="margin-bottom:0">
+      <h2 data-i18n="landing.faq.title">Sık sorulanlar</h2>
+      <p data-i18n="landing.faq.subtitle">Aradığınızı bulamazsanız hesabınızı açın, kurulum ekranından bize yazın.</p>
+    </div>
+    <div class="mg-faq-list">
+      <details class="mg-faq" open>
+        <summary data-i18n="landing.faq.0.q">Kurulum gerekiyor mu?</summary>
+        <p data-i18n="landing.faq.0.a">Hayır. Servio tarayıcıda çalışır. Hesabınızı açtıktan sonra masalarınızı ve menünüzü girip aynı gün sipariş almaya başlayabilirsiniz.</p>
+      </details>
+      <details class="mg-faq">
+        <summary data-i18n="landing.faq.1.q">Birden fazla şubemi tek hesaptan yönetebilir miyim?</summary>
+        <p data-i18n="landing.faq.1.a">Evet. Her şube kendi masa, menü ve personel verisiyle ayrı çalışır; tamamını tek yönetici panelinden görürsünüz.</p>
+      </details>
+      <details class="mg-faq">
+        <summary data-i18n="landing.faq.2.q">AI, menüde olmayan bir ürünü önerir mi?</summary>
+        <p data-i18n="landing.faq.2.a">Hayır. Öneriler yalnızca sizin girdiğiniz, o an satışta olan ürünler arasından yapılır.</p>
+      </details>
+      <details class="mg-faq">
+        <summary data-i18n="landing.faq.3.q">Verilerim diğer işletmelerle karışır mı?</summary>
+        <p data-i18n="landing.faq.3.a">Hayır. Sistem çok kiracılı mimaride çalışır; veritabanı seviyesinde satır bazlı güvenlik (RLS) ile her işletmenin verisi tam olarak izole edilir.</p>
+      </details>
+      <details class="mg-faq">
+        <summary data-i18n="landing.faq.4.q">Hangi cihazlarda çalışır?</summary>
+        <p data-i18n="landing.faq.4.a">İnternete bağlı her cihazda: bilgisayar, tablet veya telefon. Garson ve mutfak ekranları dokunmatik kullanım için tasarlandı.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KAPANIŞ ============ -->
+<section class="mg-shell mg-section mg-section--tight">
+  <div class="mg-close">
+    <h2 data-i18n="landing.cta_band.title">Bu akşamki servise Servio ile girin</h2>
+    <p data-i18n="landing.cta_band.subtitle">Kredi kartı istemiyoruz. 14 gün boyunca bütün özellikler açık.</p>
+    <a href="pages/login.html" class="mg-btn mg-btn-primary mg-btn-lg" data-i18n="landing.cta_band.button">Ücretsiz hesap oluştur</a>
+  </div>
+</section>
+
+<footer class="mg-footer">
+  <div class="mg-shell">
+    <div class="mg-footer-grid">
+      <div>
+        <div class="mg-brand">
+          <img src="images/logo.png" alt="Servio" width="26" height="26" style="display:block;object-fit:contain">
+          <span>Servio</span>
+        </div>
+        <p class="mg-footer-tag" data-i18n="landing.footer.tagline">Restoran ve cafeler için yapay zeka destekli bulut POS ve sipariş yönetim sistemi.</p>
+      </div>
+      <div>
+        <h4 data-i18n="landing.footer.features_heading">Özellikler</h4>
+        <a href="#ozellikler" data-i18n="landing.footer.link_qr">QR menü</a>
+        <a href="#ozellikler" data-i18n="landing.footer.link_kitchen">Mutfak ekranı</a>
+        <a href="#ozellikler" data-i18n="landing.footer.link_pos">Kasa / POS</a>
+        <a href="#ozellikler" data-i18n="landing.footer.link_analytics">Analitik</a>
+      </div>
+      <div>
+        <h4 data-i18n="landing.footer.product_heading">Ürün</h4>
+        <a href="#fiyatlandirma" data-i18n="landing.footer.link_pricing">Fiyatlandırma</a>
+        <a href="#sss" data-i18n="landing.footer.link_faq">Sık sorulan sorular</a>
+        <a href="pages/login.html" data-i18n="landing.footer.link_login">Giriş yap</a>
+      </div>
+      <div>
+        <h4 data-i18n="landing.footer.start_heading">Başlayın</h4>
+        <a href="pages/login.html" data-i18n="landing.footer.link_signup">Ücretsiz hesap oluştur</a>
+      </div>
+    </div>
+    <div class="mg-footer-bottom" data-i18n="landing.footer.copyright">© 2026 Servio. Tüm hakları saklıdır.</div>
+  </div>
+</footer>
+
+</div>
+
+<script type="module" src="index.page.js"></script>
+</body>
+</html>

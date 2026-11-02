@@ -1,0 +1,13 @@
+# Cloudflare Pages / Netlify güvenlik başlıkları (Faz 7). Barındırma başka ise aynı başlıkları sunucu yapılandırmasına ekleyin.
+# script-src 'self': satır içi betik YOK (sayfa betikleri *.page.js dosyaları, supabase-js yerel kopya). style-src 'unsafe-inline': satır içi style= öznitelikleri kullanılıyor.
+# AI Worker geri açıldığında connect-src'ye Worker adresini ekleyin.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.frankfurter.app https://servio-ai.mslamt873.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+
+/sw.js
+  Cache-Control: no-cache

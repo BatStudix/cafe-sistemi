@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="images/logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل Servio</title>
+<meta name="description" content="نظرة شاملة على منصة Servio لإدارة المطاعم والمقاهي — من قائمة QR للزبون إلى المطبخ والكاشير ولوحة المدير.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#F5F1E7; --bg-elevated:#FFFFFF; --bg-soft:#ECE5D3;
+  --ink:#16231C; --ink-soft:#3E4C41; --muted:#71806F;
+  --line:#DCD3BB; --line-soft:#E7E0CB;
+  --brass:#A6821F; --brass-ink:#5C4712;
+  --jade:#2C8659; --ember:#BD5A17;
+  --shadow: 0 24px 60px -30px rgba(22,35,28,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1512; --bg-elevated:#10201A; --bg-soft:#162B23;
+    --ink:#F2EDE3; --ink-soft:#C3CCC3; --muted:#8B978E;
+    --line:#1F3A30; --line-soft:#182D25;
+    --brass:#D8B24C; --brass-ink:#1A1405;
+    --jade:#4FA87A; --ember:#E0813A;
+    --shadow: 0 28px 70px -34px rgba(0,0,0,.75);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1512; --bg-elevated:#10201A; --bg-soft:#162B23;
+  --ink:#F2EDE3; --ink-soft:#C3CCC3; --muted:#8B978E;
+  --line:#1F3A30; --line-soft:#182D25;
+  --brass:#D8B24C; --brass-ink:#1A1405;
+  --jade:#4FA87A; --ember:#E0813A;
+  --shadow: 0 28px 70px -34px rgba(0,0,0,.75);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  direction:rtl; background:var(--bg); color:var(--ink);
+  font-family:"Tajawal","Segoe UI",Tahoma,sans-serif; font-size:16px; line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{ font-family:"Markazi Text","Traditional Arabic",serif; font-weight:600; line-height:1.2; margin:0; text-wrap:balance; color:var(--ink); }
+p{margin:0}
+.shell{max-width:900px;margin:0 auto;padding-inline:22px}
+
+/* ---------- Header ---------- */
+.topbar{
+  border-bottom:1px solid var(--line-soft); padding-block:18px;
+  background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(10px);
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:20;
+}
+.topbar .shell{display:flex; align-items:center; justify-content:space-between; gap:14px}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; letter-spacing:-.01em}
+.brand .mark{
+  width:30px;height:30px;border-radius:9px; background:var(--brass); color:var(--brass-ink);
+  display:flex;align-items:center;justify-content:center; font-family:"Markazi Text",serif; font-weight:700; font-size:19px;
+}
+.eyebrow-tag{
+  font-size:12.5px; font-weight:700; color:var(--brass-ink); background:var(--brass);
+  padding:5px 12px; border-radius:999px; letter-spacing:.02em;
+}
+
+/* ---------- Hero ---------- */
+.hero{padding-block:64px 40px}
+.hero-kicker{display:flex;align-items:center;gap:8px; color:var(--jade); font-weight:700; font-size:14px; margin-bottom:18px}
+.hero-kicker i{width:7px;height:7px;border-radius:50%;background:var(--jade)}
+.hero h1{font-size:clamp(34px,5vw,52px); max-width:16ch}
+.hero .lede{color:var(--ink-soft); font-size:18.5px; max-width:56ch; margin-top:18px}
+.hero-stats{display:flex; flex-wrap:wrap; gap:28px; margin-top:38px; padding-top:28px; border-top:1px solid var(--line-soft)}
+.stat b{display:block; font-family:"Markazi Text",serif; font-size:28px; color:var(--brass-ink); font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted); font-size:13.5px}
+
+/* ---------- Sections ---------- */
+section{padding-block:52px}
+section + section{border-top:1px solid var(--line-soft)}
+.section-head{max-width:60ch; margin-bottom:34px}
+.section-head .tag{display:inline-block; font-size:12.5px; font-weight:700; color:var(--muted); letter-spacing:.06em; margin-bottom:10px}
+.section-head h2{font-size:clamp(26px,3.4vw,34px)}
+.section-head p{color:var(--ink-soft); margin-top:10px; font-size:16px}
+
+/* ---------- Role journey ---------- */
+.journey{display:grid; gap:18px}
+.role-card{
+  display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:start;
+  background:var(--bg-elevated); border:1px solid var(--line); border-radius:18px; padding:24px;
+}
+@media (max-width:620px){ .role-card{grid-template-columns:1fr} }
+.role-icon{
+  width:52px;height:52px;border-radius:14px; display:flex;align-items:center;justify-content:center;
+  font-size:24px; background:var(--bg-soft); border:1px solid var(--line-soft); flex:none;
+}
+.role-card h3{font-size:22px; margin-bottom:6px}
+.role-card .role-for{color:var(--muted); font-size:13px; font-weight:700; margin-bottom:10px; display:block}
+.role-card ul{margin:12px 0 0; padding:0; list-style:none; display:grid; gap:9px}
+.role-card li{display:flex; gap:9px; align-items:flex-start; color:var(--ink-soft); font-size:14.5px}
+.role-card li::before{content:"◆"; color:var(--brass); font-size:9px; margin-top:7px; flex:none}
+
+/* ---------- Mock UI illustrations ---------- */
+.mock{
+  margin-top:16px; border:1px solid var(--line-soft); border-radius:12px; background:var(--bg-soft);
+  padding:14px; font-size:12px;
+}
+.mock-tables{display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
+.mock-tile{background:var(--bg-elevated); border:1px solid var(--line); border-radius:8px; padding:8px 6px; text-align:center}
+.mock-tile b{display:block; font-size:13px}
+.mock-tile span{color:var(--muted); font-size:9.5px}
+.mock-tile.busy{border-color:color-mix(in srgb, var(--ember) 55%, var(--line))}
+.mock-tile.ready{border-color:color-mix(in srgb, var(--jade) 55%, var(--line)); background:color-mix(in srgb, var(--jade) 10%, var(--bg-elevated))}
+.mock-tile.call{border-color:var(--brass); background:color-mix(in srgb, var(--brass) 12%, var(--bg-elevated))}
+
+.mock-kds{display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
+.mock-col{background:var(--bg-elevated); border:1px solid var(--line); border-radius:8px; padding:7px}
+.mock-col b{display:block; font-size:10px; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.03em}
+.mock-card{background:var(--bg-soft); border-radius:6px; padding:6px 7px; margin-bottom:5px; font-size:10.5px}
+
+.mock-receipt{max-width:220px; margin:0 auto}
+.mock-receipt .row{display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed var(--line); font-size:12px; font-variant-numeric:tabular-nums}
+.mock-receipt .row:last-child{border-bottom:none; font-weight:700; padding-top:8px}
+
+.mock-perm{display:flex; flex-wrap:wrap; gap:7px}
+.chip{padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--line)}
+.chip.on{background:var(--jade); color:#fff; border-color:var(--jade)}
+.chip.off{background:transparent; color:var(--muted); text-decoration:line-through}
+
+/* ---------- Feature grid ---------- */
+.feature-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px}
+@media (max-width:620px){ .feature-grid{grid-template-columns:1fr} }
+.feature{background:var(--bg-elevated); border:1px solid var(--line); border-radius:16px; padding:20px}
+.feature .f-icon{font-size:22px; margin-bottom:10px; display:block}
+.feature h3{font-size:18px; margin-bottom:6px}
+.feature p{color:var(--ink-soft); font-size:14px}
+
+/* ---------- Security band ---------- */
+.security-band{
+  background:var(--bg-elevated); border:1px solid var(--line); border-radius:20px; padding:30px;
+  box-shadow:var(--shadow);
+}
+.security-band .grid2{display:grid; grid-template-columns:1fr 1fr; gap:26px}
+@media (max-width:680px){ .security-band .grid2{grid-template-columns:1fr} }
+.sec-item{display:flex; gap:12px}
+.sec-item .n{
+  font-family:"Markazi Text",serif; font-weight:700; font-size:22px; color:var(--brass-ink);
+  width:34px; height:34px; border-radius:50%; background:var(--brass); color:var(--brass-ink);
+  display:flex; align-items:center; justify-content:center; flex:none;
+}
+.sec-item h4{font-size:16.5px; margin-bottom:4px; font-family:"Tajawal",sans-serif; font-weight:700}
+.sec-item p{color:var(--ink-soft); font-size:14px}
+
+/* ---------- Languages strip ---------- */
+.lang-strip{display:flex; flex-wrap:wrap; gap:14px}
+.lang-pill{
+  display:flex; align-items:center; gap:9px; background:var(--bg-elevated); border:1px solid var(--line);
+  border-radius:12px; padding:12px 16px; font-weight:700;
+}
+
+/* ---------- Pricing ---------- */
+.plans{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+@media (max-width:620px){ .plans{grid-template-columns:1fr} }
+.plan{background:var(--bg-elevated); border:1px solid var(--line); border-radius:18px; padding:26px; position:relative}
+.plan.pro{border-color:var(--brass); box-shadow:var(--shadow)}
+.plan .pill{position:absolute; top:-12px; inset-inline-end:20px; background:var(--brass); color:var(--brass-ink); font-size:12px; font-weight:800; padding:4px 12px; border-radius:999px}
+.plan h3{font-size:22px}
+.plan .price{font-family:"Markazi Text",serif; font-size:38px; margin:10px 0; color:var(--brass-ink); font-variant-numeric:tabular-nums}
+.plan .price span{font-size:15px; color:var(--muted); font-family:"Tajawal",sans-serif; font-weight:500}
+.plan ul{list-style:none; padding:0; margin:16px 0 0; display:grid; gap:8px}
+.plan li{display:flex; gap:8px; font-size:14px; color:var(--ink-soft)}
+.plan li::before{content:"✓"; color:var(--jade); font-weight:800}
+
+/* ---------- Closing ---------- */
+.closing{
+  text-align:center; padding-block:64px; border-radius:24px; background:var(--bg-soft);
+  border:1px solid var(--line-soft);
+}
+.closing h2{font-size:clamp(26px,3.6vw,36px); max-width:24ch; margin:0 auto}
+.closing p{color:var(--ink-soft); margin-top:14px; max-width:48ch; margin-inline:auto}
+
+footer{padding-block:30px; color:var(--muted); font-size:13px; text-align:center}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="shell">
+    <div class="brand"><span class="mark">S</span> Servio</div>
+    <span class="eyebrow-tag">دليل المنتج</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="shell">
+    <div class="hero-kicker"><i></i> منصة تشغيل مطاعم ومقاهي — كل شي بمكان واحد</div>
+    <h1>من الطاولة للمطبخ للكاشير… صالتك كلها على نفس الشاشة</h1>
+    <p class="lede">Servio نظام واحد بيوصل الزبون بالمطبخ وبالكاشير وبالمدير لحظة بلحظة — الزبون بيطلب من موبايله عبر QR، الطلب بيوصل المطبخ فوراً، وبيشوفه المدير بلوحة تحكم واحدة من أي مكان.</p>
+    <div class="hero-stats">
+      <div class="stat"><b>4</b><span>شاشات عمل متكاملة</span></div>
+      <div class="stat"><b>3</b><span>لغات (تركي / إنكليزي / عربي)</span></div>
+      <div class="stat"><b>Live</b><span>تحديث فوري بدون تحديث الصفحة</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <span class="tag">رحلة الزبون</span>
+      <h2>الزبون بيطلب لحاله، من طاولته</h2>
+      <p>يمسح كود QR فوق الطاولة، وبتفتحله قائمة رقمية أنيقة بثلاث خطوات: ترحيب باسم المطعم، تصفح الأقسام (مقبلات، مشاوي، حلويات...)، وتفاصيل كل صنف مع الصورة والسعر — وبإمكانه يطلب الحساب أو يستدعي الغرسون بضغطة وحدة، وحتى يسأل مساعد ذكاء اصطناعي "شو آكل اليوم؟" فيقترحله من المنيو الفعلي.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature"><span class="f-icon">📱</span><h3>قائمة QR بلا تطبيق</h3><p>الزبون ما بحتاج يحمّل شي — يمسح ويتصفح مباشرة من متصفح الموبايل.</p></div>
+      <div class="feature"><span class="f-icon">🔔</span><h3>استدعاء الغرسون بضغطة</h3><p>"غرسون çağır" أو "حساب İste" — الإشعار بيوصل فوراً لهاتف الغرسون حتى لو مسكر التطبيق.</p></div>
+      <div class="feature"><span class="f-icon">🖼️</span><h3>صور وأسعار وخصومات</h3><p>كل صنف بصورته وسعره، وممكن تضيف سعر مخفّض يظهر مشطوب فوق السعر الأصلي.</p></div>
+      <div class="feature"><span class="f-icon">🤖</span><h3>مساعد ذكاء اصطناعي</h3><p>الزبون يسأل "شي بارد وحلو" فيقترحله المساعد من نفس منيو المطعم مباشرة.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <span class="tag">شاشة الغرسون</span>
+      <h2>كل الصالة قدامه، بدون ما يدور على حدا</h2>
+      <p>الغرسون بيشوف كل الطاولات مقسّمة حسب الصالة (داخلي، تراس...) بألوان توضح الحالة: فاضية، مشغولة، بتستنى غرسون، أو جاهزة للدفع. بيفتح الطاولة، يضيف طلب، ويعلّمه "تم التقديم" — وفوق الكل، جرس بيشوفله عدد الطلبات المعلقة لحظة بلحظة.</p>
+    </div>
+    <div class="mock">
+      <div class="mock-tables">
+        <div class="mock-tile busy"><b>1</b><span>مشغولة</span></div>
+        <div class="mock-tile"><b>2</b><span>فاضية</span></div>
+        <div class="mock-tile call"><b>3</b><span>بتنادي</span></div>
+        <div class="mock-tile ready"><b>4</b><span>جاهزة</span></div>
+        <div class="mock-tile"><b>5</b><span>فاضية</span></div>
+        <div class="mock-tile busy"><b>6</b><span>مشغولة</span></div>
+        <div class="mock-tile"><b>7</b><span>فاضية</span></div>
+        <div class="mock-tile busy"><b>8</b><span>مشغولة</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <span class="tag">شاشة المطبخ (KDS)</span>
+      <h2>الطلب بيوصل المطبخ لحظة إرساله</h2>
+      <p>شاشة مطبخ مقسّمة أربع أعمدة: جديد، قيد التحضير، جاهز، تم التسليم — مع صوت تنبيه لكل طلب جديد ومؤقّت زمني بيلوّن الطلب المتأخر لون تحذير، حتى ما ينسى الطباخ ولا طلب.</p>
+    </div>
+    <div class="mock">
+      <div class="mock-kds">
+        <div class="mock-col"><b>جديد · 2</b><div class="mock-card">#204 — طاولة 4</div><div class="mock-card">#205 — طاولة 7</div></div>
+        <div class="mock-col"><b>قيد التحضير · 1</b><div class="mock-card">#203 — طاولة 2</div></div>
+        <div class="mock-col"><b>جاهز · 1</b><div class="mock-card">#201 — طاولة 6</div></div>
+        <div class="mock-col"><b>تم · —</b><div class="mock-card" style="opacity:.55">مخفي تلقائياً</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <span class="tag">شاشة الكاشير</span>
+      <h2>الحساب جاهز بثواني، والدفع مرن</h2>
+      <p>الكاشير يختار الطاولة فيطلع له الحساب كامل مع الضريبة تلقائياً، وفيه يضيف خصم، ويقبض نقدي أو بطاقة أو الاثنين مع بعض (دفع مقسوم) — وبآخر اليوم عنده سجل بكل عمليات الدفع.</p>
+    </div>
+    <div class="mock">
+      <div class="mock-receipt">
+        <div class="row"><span>2× سلطة سيزر</span><span>240</span></div>
+        <div class="row"><span>1× ستيك مشوي</span><span>420</span></div>
+        <div class="row"><span>الضريبة</span><span>66</span></div>
+        <div class="row"><span>الإجمالي</span><span>726 ₺</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <span class="tag">لوحة المدير</span>
+      <h2>كل قرار بيصير برقم قدامك، مو بالتخمين</h2>
+      <p>من مكان واحد: تدير المنيو (أصناف، أقسام، صور، خصومات)، الطاولات والصالات، المخزون، وتشوف تقرير الأداء اليومي (الإيرادات، أكثر الأصناف مبيعاً، طرق الدفع) — وتقرير "ساعات الذروة" يلي بيقلك بالضبط أي ساعة بيجيك أكتر زباين.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature"><span class="f-icon">🍽️</span><h3>إدارة المنيو</h3><p>أصناف وأقسام جاهزة مقترحة، صور، خصومات، تفعيل/تعطيل صنف بضغطة.</p></div>
+      <div class="feature"><span class="f-icon">📊</span><h3>تقارير وتحليلات</h3><p>ciro اليوم، متوسط الفاتورة، أكثر المنتجات مبيعاً، وتقرير كثافة كل ساعة.</p></div>
+      <div class="feature"><span class="f-icon">🔗</span><h3>QR جاهز لكل طاولة</h3><p>يولّد كود QR مصمّم بألوان مطعمك، جاهز للطباعة ولصقه على الطاولة.</p></div>
+      <div class="feature"><span class="f-icon">📦</span><h3>المخزون</h3><p>تتبع الكمية والحد الأدنى، وتنبيه عند اقتراب النفاد.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <span class="tag">صلاحيات وأمان</span>
+      <h2>كل موظف بيشوف بس اللي إله علاقة بشغله</h2>
+      <p>المدير بيحدد لكل موظف بالضبط أي شاشات مسموحة له — غرسون، مطبخ، كاشير، أو حتى لوحة مصغّرة للمدير — وأي شاشة مو مسموحة، ما بتظهرله أصلاً.</p>
+    </div>
+    <div class="mock">
+      <div class="mock-perm">
+        <span class="chip on">غرسون</span>
+        <span class="chip off">مطبخ</span>
+        <span class="chip off">كاشير</span>
+        <span class="chip off">مدير</span>
+      </div>
+    </div>
+
+    <div class="security-band" style="margin-top:22px">
+      <div class="grid2">
+        <div class="sec-item"><span class="n">١</span><div><h4>دخول بدون إيميل</h4><p>الموظف بسجل باسم مستخدم وكلمة سر بس — ما بحتاج إيميل شخصي أبداً.</p></div></div>
+        <div class="sec-item"><span class="n">٢</span><div><h4>رقم موظف فريد (5 أرقام)</h4><p>كل موظف إله رقم تعريف خاص فوق اسم المستخدم وكلمة السر — أمان إضافي يمنع أي تداخل بين الحسابات.</p></div></div>
+        <div class="sec-item"><span class="n">٣</span><div><h4>قفل رقمي للوحة المدير</h4><p>لوحة المدير محمية برمز سري من 4 أرقام، حتى لو حدا ثاني مسك الجهاز.</p></div></div>
+        <div class="sec-item"><span class="n">٤</span><div><h4>سجل نشاط كامل</h4><p>كل عملية (فتح طاولة، دفع، تعديل) مسجّلة باسم الموظف والوقت.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <span class="tag">جاهز لأي مطعم</span>
+      <h2>بثلاث لغات، وبيشتغل فوري</h2>
+      <p>الواجهة كاملة — للزبون وللموظفين — متوفرة بثلاث لغات ويتبدّل الاتجاه تلقائياً للعربي (RTL)، والتحديثات (طاولة جديدة، طلب، استدعاء غرسون) بتوصل لحظة حصولها من غير ما حدا يعمل تحديث للصفحة.</p>
+    </div>
+    <div class="lang-strip">
+      <div class="lang-pill">🇹🇷 Türkçe</div>
+      <div class="lang-pill">🇬🇧 English</div>
+      <div class="lang-pill">🇸🇦 العربية</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <span class="tag">الخطط</span>
+      <h2>تبلش صغير، وتكبر لما تحتاج</h2>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Starter</h3>
+        <div class="price">$9<span>/شهرياً</span></div>
+        <p style="color:var(--ink-soft);font-size:14px">لمطعم أو مقهى بفرع واحد.</p>
+        <ul>
+          <li>فرع واحد</li>
+          <li>عدد طاولات محدود</li>
+          <li>عدد موظفين محدود</li>
+          <li>كل الشاشات الأساسية</li>
+        </ul>
+      </div>
+      <div class="plan pro">
+        <span class="pill">الأكثر طلباً</span>
+        <h3>Pro</h3>
+        <div class="price">$19<span>/شهرياً</span></div>
+        <p style="color:var(--ink-soft);font-size:14px">للأعمال المتوسعة بأكثر من فرع.</p>
+        <ul>
+          <li>فروع غير محدودة</li>
+          <li>طاولات وموظفين غير محدودين</li>
+          <li>تحليلات متقدمة</li>
+          <li>أولوية بالدعم الفني</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="closing">
+      <h2>جرب Servio على مطعمك بـ 14 يوم مجاناً</h2>
+      <p>بدون بطاقة ائتمانية، بدون تنصيب أجهزة، بدون فريق تقني — تعمل حساب وتبلش نفس اليوم.</p>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 Servio — نظام إدارة المطاعم والمقاهي</footer>
+</body>
+</html>

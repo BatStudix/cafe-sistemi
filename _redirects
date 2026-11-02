@@ -1,0 +1,3 @@
+# Cloudflare Pages / Netlify: /restaurant/<slug> adresi herkese açık sipariş sayfasını açar.
+# (Bu dosya desteklenmeyen bir barındırmada şu adres çalışır: /pages/restaurant.html#<slug>)
+/restaurant/*  /pages/restaurant.html  200
